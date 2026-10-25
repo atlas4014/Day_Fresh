@@ -35,7 +35,8 @@ section{padding:70px 0}
 .card:hover{transform:translateY(-5px);border-color:var(--gold)}
 .art{position:relative;height:230px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .art svg{height:88%;position:relative;z-index:2}
-.art img{width:100%;height:100%;object-fit:contain;position:relative;z-index:2}
+.art:has(img){height:auto;align-items:stretch}
+.art img{width:100%;height:auto;object-fit:contain;display:block;position:relative;z-index:2}
 .art .em{position:absolute;font-size:30px;opacity:.5;z-index:1}
 .code{position:absolute;top:10px;inset-inline-start:10px;z-index:3;background:rgba(0,0,0,.65);color:var(--gold2);font:11px monospace;padding:3px 8px;border-radius:3px;letter-spacing:.08em}
 .info{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
