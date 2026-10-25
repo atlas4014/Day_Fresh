@@ -1,16 +1,16 @@
 var WA="966500000000"; // TODO: replace with your WhatsApp number (country code, no +)
 var P=[
-{c:"DF-AMB-101",n:"Amber Fragrance",a:"عطر العنبر",d:"Warm, resinous and glowing.",bg:["#0f3a52","#0a1f30"],liq:"#e8b04a",jar:"#e9e2d0",em:"🔶",img:1},
-{c:"DF-OWR-102",n:"Oud Wood & Rose",a:"عود و ورد",d:"Smoky oud softened by velvet rose.",bg:["#6b1226","#2a0a12"],liq:"#e8a63a",jar:"#c2183a",em:"🌹"},
+{c:"DF-AMB-101",n:"Amber Fragrance",a:"عطر العنبر",d:"Warm, resinous and glowing.",bg:["#0f3a52","#0a1f30"],liq:"#e8b04a",jar:"#e9e2d0",em:"🔶"},
+{c:"DF-OWR-102",n:"Oud Wood & Rose",a:"عود و ورد",d:"Smoky oud softened by velvet rose.",bg:["#6b1226","#2a0a12"],liq:"#e8a63a",jar:"#c2183a",em:"🌹",img:"DF-OWR-102 - Oud Wood & Rose.png"},
 {c:"DF-SND-103",n:"Sandalwood Fragrance",a:"عطر الصندل",d:"Creamy, calm and woody.",bg:["#b07a45","#5a3719"],liq:"#f0c874",jar:"#f2e6cf",em:"🪵"},
 {c:"DF-OUD-104",n:"Oud Fragrance",a:"عطر العود",d:"Deep, dark and unmistakably royal.",bg:["#4a2d18","#17100a"],liq:"#e6a830",jar:"#d9b35a",em:"💨"},
-{c:"DF-PAT-105",n:"Luxury Patchouli",a:"باتشولي فاخر",d:"Earthy, rich and mysterious.",bg:["#3a4a2a","#141b0e"],liq:"#c9a23f",jar:"#e9e2d0",em:"🍃"},
-{c:"DF-ROS-106",n:"Luxury Rose",a:"ورد فاخر",d:"Fresh Taif-style rose petals.",bg:["#9b2a52","#3c0f23"],liq:"#f1c06b",jar:"#f3b6c8",em:"🌸"},
+{c:"DF-PAT-105",n:"Luxury Patchouli",a:"باتشولي فاخر",d:"Earthy, rich and mysterious.",bg:["#3a4a2a","#141b0e"],liq:"#c9a23f",jar:"#e9e2d0",em:"🍃",img:"DF-PAT-105 - Luxury Patchouli.png"},
+{c:"DF-ROS-106",n:"Luxury Rose",a:"ورد فاخر",d:"Fresh Taif-style rose petals.",bg:["#9b2a52","#3c0f23"],liq:"#f1c06b",jar:"#f3b6c8",em:"🌸",img:"DF-ROS-106 - Luxury Rose.png"},
 {c:"DF-LAV-107",n:"Luxury Lavender",a:"لافندر فاخر",d:"Calming lavender with white musk.",bg:["#6a4c93","#261a3d"],liq:"#e5c780",jar:"#d6c6ee",em:"💜"},
-{c:"DF-JAS-108",n:"Luxury Jasmine",a:"ياسمين فاخر",d:"Bright night-blooming jasmine.",bg:["#d9c27a","#7a6422"],liq:"#f4dc8a",jar:"#fff7dd",em:"🌼"},
-{c:"DF-SAF-109",n:"Luxury Saffron",a:"زعفران فاخر",d:"Golden, spicy and opulent.",bg:["#c0561b","#5b1d05"],liq:"#f2a93b",jar:"#f5d28a",em:"✨"},
-{c:"DF-VAN-110",n:"Luxury Vanilla",a:"فانيليا فاخر",d:"Sweet, cosy and comforting.",bg:["#d8b88c","#7b5a35"],liq:"#f1d38d",jar:"#fff1d6",em:"🤍"},
-{c:"DF-BER-111",n:"Luxury Bergamot",a:"برغموت فاخر",d:"Citrus-bright with an oud base.",bg:["#4f7a3a","#1c3411"],liq:"#e8d36a",jar:"#e8f0c2",em:"🍋"}
+{c:"DF-JAS-108",n:"Luxury Jasmine",a:"ياسمين فاخر",d:"Bright night-blooming jasmine.",bg:["#d9c27a","#7a6422"],liq:"#f4dc8a",jar:"#fff7dd",em:"🌼",img:"DF-JAS-108 - Luxury Jasmine.png"},
+{c:"DF-SAF-109",n:"Luxury Saffron",a:"زعفران فاخر",d:"Golden, spicy and opulent.",bg:["#c0561b","#5b1d05"],liq:"#f2a93b",jar:"#f5d28a",em:"✨",img:"DF-SAF-109 - Luxury Saffron.png"},
+{c:"DF-VAN-110",n:"Luxury Vanilla",a:"فانيليا فاخر",d:"Sweet, cosy and comforting.",bg:["#d8b88c","#7b5a35"],liq:"#f1d38d",jar:"#fff1d6",em:"🤍",img:"DF-VAN-110 - Luxury Vanilla.png"},
+{c:"DF-BER-111",n:"Luxury Bergamot",a:"برغموت فاخر",d:"Citrus-bright with an oud base.",bg:["#4f7a3a","#1c3411"],liq:"#e8d36a",jar:"#e8f0c2",em:"🍋",img:"DF-BER-111 - Luxury Bergamot.png"}
 ];
 var PRICE=10, cart={}, lang="en";
 try{cart=JSON.parse(localStorage.getItem("dfcart")||"{}")}catch(e){}
@@ -19,7 +19,7 @@ function art(p){var l=p.liq,j=p.jar;return '<svg viewBox="0 0 260 230"><defs><li
 '<rect x="150" y="150" width="90" height="62" rx="10" fill="'+j+'"/><rect x="146" y="140" width="98" height="20" rx="8" fill="'+j+'" stroke="#0003"/><circle cx="195" cy="182" r="17" fill="#fff" opacity=".85"/><circle cx="195" cy="182" r="9" fill="#d4af5f"/>'+
 '<rect x="55" y="62" width="62" height="150" rx="10" fill="'+l+'" opacity=".95"/><rect x="55" y="62" width="62" height="150" rx="10" fill="url(#g'+p.c+')"/><rect x="55" y="112" width="62" height="64" fill="#0a0a0a"/><circle cx="86" cy="130" r="9" fill="#d4af5f"/><rect x="66" y="146" width="40" height="3" fill="#d4af5f"/><rect x="70" y="154" width="32" height="2" fill="#d4af5f" opacity=".6"/>'+
 '<rect x="70" y="30" width="32" height="34" rx="6" fill="#ffffff" opacity=".55"/><rect x="80" y="14" width="12" height="18" rx="3" fill="#fff" opacity=".7"/></svg>'}
-function card(p){return '<div class="card"><div class="art" style="background:radial-gradient(circle at 50% 100%,'+p.bg[0]+','+p.bg[1]+')"><span class="code">'+p.c+'</span><span class="em" style="top:30%;inset-inline-start:12%">'+p.em+'</span><span class="em" style="top:55%;inset-inline-end:10%;font-size:22px">'+p.em+'</span>'+art(p)+'</div><div class="info"><h3>'+p.n+'</h3><div class="ar">'+p.a+'</div><small>'+p.d+' 8 ml oil + 10 g solid.</small><div class="buy"><div class="price">'+PRICE+' <span>SAR</span></div><button class="btn" data-add="'+p.c+'">'+(lang=="ar"?"أضف للسلة":"Add to Cart")+'</button></div></div></div>'}
+function card(p){var visual=p.img?'<img src="Attar images/'+p.img+'" alt="'+p.n+'">':'<span class="em" style="top:30%;inset-inline-start:12%">'+p.em+'</span><span class="em" style="top:55%;inset-inline-end:10%;font-size:22px">'+p.em+'</span>'+art(p);return '<div class="card"><div class="art" style="background:radial-gradient(circle at 50% 100%,'+p.bg[0]+','+p.bg[1]+')"><span class="code">'+p.c+'</span>'+visual+'</div><div class="info"><h3>'+p.n+'</h3><div class="ar">'+p.a+'</div><small>'+p.d+' 8 ml oil + 10 g solid.</small><div class="buy"><div class="price">'+PRICE+' <span>SAR</span></div><button class="btn" data-add="'+p.c+'">'+(lang=="ar"?"أضف للسلة":"Add to Cart")+'</button></div></div></div>'}
 var F="All";
 function render(){
  var cats=["All","Oud","Floral","Woody","Fresh & Sweet"],map={"DF-AMB-101":"Woody","DF-OWR-102":"Oud","DF-SND-103":"Woody","DF-OUD-104":"Oud","DF-PAT-105":"Woody","DF-ROS-106":"Floral","DF-LAV-107":"Floral","DF-JAS-108":"Floral","DF-SAF-109":"Woody","DF-VAN-110":"Fresh & Sweet","DF-BER-111":"Fresh & Sweet"};
