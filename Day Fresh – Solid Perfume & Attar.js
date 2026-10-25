@@ -1,0 +1,60 @@
+var WA="966500000000"; // TODO: replace with your WhatsApp number (country code, no +)
+var P=[
+{c:"DF-AMB-101",n:"Amber Fragrance",a:"عطر العنبر",d:"Warm, resinous and glowing.",bg:["#0f3a52","#0a1f30"],liq:"#e8b04a",jar:"#e9e2d0",em:"🔶",img:1},
+{c:"DF-OWR-102",n:"Oud Wood & Rose",a:"عود و ورد",d:"Smoky oud softened by velvet rose.",bg:["#6b1226","#2a0a12"],liq:"#e8a63a",jar:"#c2183a",em:"🌹"},
+{c:"DF-SND-103",n:"Sandalwood Fragrance",a:"عطر الصندل",d:"Creamy, calm and woody.",bg:["#b07a45","#5a3719"],liq:"#f0c874",jar:"#f2e6cf",em:"🪵"},
+{c:"DF-OUD-104",n:"Oud Fragrance",a:"عطر العود",d:"Deep, dark and unmistakably royal.",bg:["#4a2d18","#17100a"],liq:"#e6a830",jar:"#d9b35a",em:"💨"},
+{c:"DF-PAT-105",n:"Luxury Patchouli",a:"باتشولي فاخر",d:"Earthy, rich and mysterious.",bg:["#3a4a2a","#141b0e"],liq:"#c9a23f",jar:"#e9e2d0",em:"🍃"},
+{c:"DF-ROS-106",n:"Luxury Rose",a:"ورد فاخر",d:"Fresh Taif-style rose petals.",bg:["#9b2a52","#3c0f23"],liq:"#f1c06b",jar:"#f3b6c8",em:"🌸"},
+{c:"DF-LAV-107",n:"Luxury Lavender",a:"لافندر فاخر",d:"Calming lavender with white musk.",bg:["#6a4c93","#261a3d"],liq:"#e5c780",jar:"#d6c6ee",em:"💜"},
+{c:"DF-JAS-108",n:"Luxury Jasmine",a:"ياسمين فاخر",d:"Bright night-blooming jasmine.",bg:["#d9c27a","#7a6422"],liq:"#f4dc8a",jar:"#fff7dd",em:"🌼"},
+{c:"DF-SAF-109",n:"Luxury Saffron",a:"زعفران فاخر",d:"Golden, spicy and opulent.",bg:["#c0561b","#5b1d05"],liq:"#f2a93b",jar:"#f5d28a",em:"✨"},
+{c:"DF-VAN-110",n:"Luxury Vanilla",a:"فانيليا فاخر",d:"Sweet, cosy and comforting.",bg:["#d8b88c","#7b5a35"],liq:"#f1d38d",jar:"#fff1d6",em:"🤍"},
+{c:"DF-BER-111",n:"Luxury Bergamot",a:"برغموت فاخر",d:"Citrus-bright with an oud base.",bg:["#4f7a3a","#1c3411"],liq:"#e8d36a",jar:"#e8f0c2",em:"🍋"}
+];
+var PRICE=10, cart={}, lang="en";
+try{cart=JSON.parse(localStorage.getItem("dfcart")||"{}")}catch(e){}
+var T={ar:{n1:"المتجر",n2:"لماذا العطر",n3:"طريقة الاستخدام",cart:"السلة",tag:"عطر صلب وعطور · تأسست 2026",h1:"عطر الأناقة.<br>ثقة تشعر بها.",hp:"زيت عطري خالٍ من الكحول مع عطر صلب كريمي. بزيت الجوجوبا وزبدة الشيا ومثبتات فاخرة لرائحة تدوم طوال اليوم. 10 ريال فقط للعلبة.",shop:"تسوق المجموعة",coll:"المجموعة",collp:"كل علبة: 8 مل زيت عطري + 10 غرام عطر صلب",feat:"عطور مميزة",wh:"لماذا العطر أفضل من العطور العادية",whp:"العطر كما يجب أن يُلبس",w1t:"يدوم أطول",w1:"العطر زيت مركز بلا كحول يتبخر. يتغلغل في البشرة ويفوح من 8 إلى 12 ساعة، بينما يتلاشى البخاخ في 2 إلى 3 ساعات.",w2t:"نقي ولطيف على البشرة",w2:"خالٍ من الكحول والبارابين. زيت الجوجوبا وزبدة الشيا ترطبان البشرة.",w3t:"رائحة قريبة وراقية",w3:"يتفاعل مع حرارة جسمك ويبقى أنيقاً دون مبالغة، مناسب للعمل والصلاة والمساء.",w4t:"آمن للحمل والسفر",w4:"عطر صلب يناسب الجيب ولا ينسكب. مثالي للسفر وكهدية.",tr:"العطر البخاخ التقليدي",r1:"الأساس",r1a:"زيوت وزبدات طبيعية",r1b:"كحول 70–90%",r2:"الثبات",r3:"ملمس البشرة",r3a:"مرطب",r3b:"قد يجفف أو يهيج",r4:"السفر",r4a:"لا ينسكب، بحجم الجيب",r4b:"زجاج، تسرب، قيود الطيران",ho:"أين تضع العطر",hop:"نقاط النبض أدفأ فتفوح الرائحة بجمال",s1:"<b>المعصمان:</b> لمسة صغيرة على كل معصم دون فركهما.",s2:"<b>الرقبة وخلف الأذنين:</b> نقاط دافئة تنشر الرائحة طبيعياً.",s3:"<b>الملابس:</b> لمسة على الياقة أو الجيب لثبات أطول.",s4:"<b>العطر الصلب:</b> افرك الإصبع على العطر ودفئه ثم ضعه. استخدم الزيت لطبقة أعمق.",ft:"فن الفخامة اليومية · يدوم طويلاً · خالٍ من الكحول · زيوت طبيعية",yc:"سلتك",tot:"الإجمالي",co:"اطلب عبر واتساب"}};
+function art(p){var l=p.liq,j=p.jar;return '<svg viewBox="0 0 260 230"><defs><linearGradient id="g'+p.c+'" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+
+'<rect x="150" y="150" width="90" height="62" rx="10" fill="'+j+'"/><rect x="146" y="140" width="98" height="20" rx="8" fill="'+j+'" stroke="#0003"/><circle cx="195" cy="182" r="17" fill="#fff" opacity=".85"/><circle cx="195" cy="182" r="9" fill="#d4af5f"/>'+
+'<rect x="55" y="62" width="62" height="150" rx="10" fill="'+l+'" opacity=".95"/><rect x="55" y="62" width="62" height="150" rx="10" fill="url(#g'+p.c+')"/><rect x="55" y="112" width="62" height="64" fill="#0a0a0a"/><circle cx="86" cy="130" r="9" fill="#d4af5f"/><rect x="66" y="146" width="40" height="3" fill="#d4af5f"/><rect x="70" y="154" width="32" height="2" fill="#d4af5f" opacity=".6"/>'+
+'<rect x="70" y="30" width="32" height="34" rx="6" fill="#ffffff" opacity=".55"/><rect x="80" y="14" width="12" height="18" rx="3" fill="#fff" opacity=".7"/></svg>'}
+function card(p){return '<div class="card"><div class="art" style="background:radial-gradient(circle at 50% 100%,'+p.bg[0]+','+p.bg[1]+')"><span class="code">'+p.c+'</span><span class="em" style="top:30%;inset-inline-start:12%">'+p.em+'</span><span class="em" style="top:55%;inset-inline-end:10%;font-size:22px">'+p.em+'</span>'+art(p)+'</div><div class="info"><h3>'+p.n+'</h3><div class="ar">'+p.a+'</div><small>'+p.d+' 8 ml oil + 10 g solid.</small><div class="buy"><div class="price">'+PRICE+' <span>SAR</span></div><button class="btn" data-add="'+p.c+'">'+(lang=="ar"?"أضف للسلة":"Add to Cart")+'</button></div></div></div>'}
+var F="All";
+function render(){
+ var cats=["All","Oud","Floral","Woody","Fresh & Sweet"],map={"DF-AMB-101":"Woody","DF-OWR-102":"Oud","DF-SND-103":"Woody","DF-OUD-104":"Oud","DF-PAT-105":"Woody","DF-ROS-106":"Floral","DF-LAV-107":"Floral","DF-JAS-108":"Floral","DF-SAF-109":"Woody","DF-VAN-110":"Fresh & Sweet","DF-BER-111":"Fresh & Sweet"};
+ document.getElementById("filters").innerHTML=cats.map(function(c){return '<button class="'+(c==F?"on":"")+'" data-f="'+c+'">'+c+'</button>'}).join("");
+ document.getElementById("grid").innerHTML=P.filter(function(p){return F=="All"||map[p.c]==F}).map(card).join("");
+}
+function save(){try{localStorage.setItem("dfcart",JSON.stringify(cart))}catch(e){}}
+function drawCart(){
+ var h="",n=0,t=0;
+ Object.keys(cart).forEach(function(c){var p=P.find(function(x){return x.c==c});if(!p)return;var q=cart[c];n+=q;t+=q*PRICE;
+ h+='<div class="it"><div class="n">'+(lang=="ar"?p.a:p.n)+'<br><small>'+c+'</small></div><div class="q"><button data-m="'+c+'">−</button>'+q+'<button data-p="'+c+'">+</button></div><b>'+q*PRICE+' SAR</b></div>'});
+ document.getElementById("items").innerHTML=h||'<p style="color:var(--mute);padding:30px 0;text-align:center">'+(lang=="ar"?"السلة فارغة":"Your cart is empty")+'</p>';
+ document.getElementById("cnt").textContent=n;document.getElementById("total").textContent=t+" SAR";save();
+}
+function toast(m){var e=document.getElementById("toast");e.textContent=m;e.classList.add("show");setTimeout(function(){e.classList.remove("show")},1400)}
+function openCart(o){document.getElementById("drawer").classList.toggle("open",o);document.getElementById("shade").style.display=o?"block":"none"}
+document.addEventListener("click",function(e){var t=e.target;
+ if(t.dataset.add){cart[t.dataset.add]=(cart[t.dataset.add]||0)+1;drawCart();toast(lang=="ar"?"تمت الإضافة إلى السلة":"Added to cart")}
+ if(t.dataset.p){cart[t.dataset.p]++;drawCart()}
+ if(t.dataset.m){if(--cart[t.dataset.m]<=0)delete cart[t.dataset.m];drawCart()}
+ if(t.dataset.f){F=t.dataset.f;render()}
+ if(t.closest("#cartBtn"))openCart(true);
+ if(t.id=="close"||t.id=="shade")openCart(false);
+});
+document.getElementById("checkout").onclick=function(){
+ var k=Object.keys(cart);if(!k.length){toast(lang=="ar"?"السلة فارغة":"Cart is empty");return}
+ var m="Hello Day Fresh, I'd like to order:\n",t=0;
+ k.forEach(function(c){var p=P.find(function(x){return x.c==c});m+="• "+p.n+" ["+c+"] x"+cart[c]+" = "+cart[c]*PRICE+" SAR\n";t+=cart[c]*PRICE});
+ m+="Total: "+t+" SAR";window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(m),"_blank");
+};
+var EN={};document.querySelectorAll("[data-i]").forEach(function(e){EN[e.dataset.i]=e.innerHTML});
+document.getElementById("lang").onclick=function(){
+ lang=lang=="en"?"ar":"en";document.documentElement.lang=lang;document.body.dir=lang=="ar"?"rtl":"ltr";
+ this.textContent=lang=="ar"?"English":"العربية";
+ document.querySelectorAll("[data-i]").forEach(function(e){var k=e.dataset.i;e.innerHTML=lang=="ar"&&T.ar[k]?T.ar[k]:EN[k]});
+ document.getElementById("cnt");render();drawCart();
+};
+render();drawCart();
