@@ -20,4 +20,4 @@ There are **11 products**:
 | DF-VAN-110 | Luxury Vanilla |
 | DF-BER-111 | Luxury Bergamot |
 
-The website is a static HTML, CSS and JavaScript storefront. Product images are stored in [`Attar images`](./Attar%20images).
+The website is a static HTML, CSS and JavaScript storefront. Product images are stored in [`Attar images`](./Attar%20images), and additional product showcase images are stored in [`Showcasing attar`](./Showcasing%20attar) using the matching product ID with a `-showcase` suffix.

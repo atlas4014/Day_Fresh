@@ -36,6 +36,27 @@ function drawCart(){
 }
 function toast(m){var e=document.getElementById("toast");e.textContent=m;e.classList.add("show");setTimeout(function(){e.classList.remove("show")},1400)}
 function openCart(o){document.getElementById("drawer").classList.toggle("open",o);document.getElementById("shade").style.display=o?"block":"none"}
+var showcaseIndex=0,showcaseTimer;
+function showShowcase(index){
+ var slides=document.querySelectorAll(".showcase-slide"),dots=document.querySelectorAll(".showcase-dot");
+ showcaseIndex=(index+slides.length)%slides.length;
+ slides.forEach(function(slide,i){slide.classList.toggle("is-active",i==showcaseIndex)});
+ dots.forEach(function(dot,i){dot.classList.toggle("is-active",i==showcaseIndex);dot.setAttribute("aria-current",i==showcaseIndex?"true":"false")});
+}
+function startShowcaseTimer(){
+ clearInterval(showcaseTimer);
+ showcaseTimer=setInterval(function(){showShowcase(showcaseIndex+1)},5000);
+}
+document.querySelectorAll(".showcase-slide").forEach(function(_,i){
+ var dot=document.createElement("button");
+ dot.className="showcase-dot"+(i==0?" is-active":"");dot.type="button";
+ dot.setAttribute("aria-label","Showcase image "+(i+1));dot.setAttribute("aria-current",i==0?"true":"false");
+ dot.onclick=function(){showShowcase(i);startShowcaseTimer()};
+ document.querySelector(".showcase-dots").appendChild(dot);
+});
+document.querySelector(".showcase-prev").onclick=function(){showShowcase(showcaseIndex-1);startShowcaseTimer()};
+document.querySelector(".showcase-next").onclick=function(){showShowcase(showcaseIndex+1);startShowcaseTimer()};
+startShowcaseTimer();
 document.addEventListener("click",function(e){var t=e.target;
  if(t.dataset.add){cart[t.dataset.add]=(cart[t.dataset.add]||0)+1;drawCart();toast(lang=="ar"?"تمت الإضافة إلى السلة":"Added to cart")}
  if(t.dataset.p){cart[t.dataset.p]++;drawCart()}
