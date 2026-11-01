@@ -8,6 +8,8 @@ h1,h2,h3{font-weight:600;letter-spacing:.02em}
 header{position:sticky;top:0;z-index:20;background:rgba(13,12,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;gap:18px;height:70px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--gold2);text-decoration:none;font-size:20px;letter-spacing:.15em}
+.brand-name{display:flex;flex-direction:column;line-height:1.05}
+.brand-name small{margin-top:4px;color:var(--mute);font:400 9px/1 'Montserrat','Segoe UI',Tahoma,Arial,sans-serif;letter-spacing:.12em;text-transform:none}
 .brand img{width:46px;height:46px;border-radius:50%}
 .nav nav{margin-inline-start:auto;display:flex;gap:20px}
 .nav a{color:var(--ink);text-decoration:none;font-size:14px}.nav a:hover{color:var(--gold)}
