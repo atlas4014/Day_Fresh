@@ -33,7 +33,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(13,12,10,.92);backdrop-f
 #cnt{background:#fff;color:#000;border-radius:50%;font-size:11px;padding:1px 6px;margin-inline-start:6px}
 .hero{padding:70px 0;background:radial-gradient(circle at 75% 30%,#3a2c10 0,transparent 55%),var(--bg)}
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
-.hero h1{font:400 12px/1.6 Georgia,'Times New Roman',serif;color:var(--ink)}
+.hero h1{margin-top:10px;font:400 12px/1.6 Georgia,'Times New Roman',serif;color:var(--gold2)}
 .hero p{color:var(--mute);margin:18px 0 26px;max-width:520px}
 .tag{letter-spacing:.3em;font:600 clamp(30px,3.2vw,36px)/1.1 Georgia,'Times New Roman',serif;color:var(--gold);text-transform:uppercase}
 .hero img{width:100%;border-radius:10px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6)}
