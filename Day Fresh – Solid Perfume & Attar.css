@@ -24,6 +24,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(13,12,10,.92);backdrop-f
 .showcase-dots{position:absolute;inset-inline:0;bottom:32px;display:flex;justify-content:center;gap:8px;z-index:2}
 .showcase-dot{width:9px;height:9px;padding:0;border:1px solid var(--gold2);border-radius:50%;background:transparent;cursor:pointer}
 .showcase-dot.is-active{background:var(--gold2)}
+.hero .showcase{max-width:none;margin:0;padding:0}
+.hero .showcase-track{aspect-ratio:1/1;min-height:0}
 .btn{background:linear-gradient(135deg,var(--gold),#a5812f);color:#1a1405;border:0;padding:10px 18px;border-radius:4px;font-weight:700;cursor:pointer;font-size:14px;font-family:inherit}
 .btn:hover{filter:brightness(1.1)}
 .ghost{background:none;border:1px solid var(--gold);color:var(--gold2)}

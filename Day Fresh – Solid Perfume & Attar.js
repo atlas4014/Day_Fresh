@@ -57,6 +57,9 @@ document.querySelectorAll(".showcase-slide").forEach(function(_,i){
 document.querySelector(".showcase-prev").onclick=function(){showShowcase(showcaseIndex-1);startShowcaseTimer()};
 document.querySelector(".showcase-next").onclick=function(){showShowcase(showcaseIndex+1);startShowcaseTimer()};
 startShowcaseTimer();
+var heroWrap=document.querySelector(".hero .wrap"),heroImage=document.querySelector(".hero .wrap > img"),showcase=document.querySelector(".showcase");
+if(heroImage)heroImage.remove();
+if(heroWrap&&showcase)heroWrap.appendChild(showcase);
 document.addEventListener("click",function(e){var t=e.target;
  if(t.dataset.add){cart[t.dataset.add]=(cart[t.dataset.add]||0)+1;drawCart();toast(lang=="ar"?"تمت الإضافة إلى السلة":"Added to cart")}
  if(t.dataset.p){cart[t.dataset.p]++;drawCart()}
