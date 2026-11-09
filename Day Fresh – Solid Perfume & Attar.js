@@ -1,4 +1,4 @@
-var WA="917994042312"; // WhatsApp number (country code, no +)
+var WA="966548035751"; // WhatsApp number (country code, no +)
 var P=[
 {c:"DF-AMB-101",n:"Amber Fragrance",a:"عطر العنبر",d:"Warm amber opens with a resinous glow, then settles into a smooth, golden sweetness.",bg:["#0f3a52","#0a1f30"],liq:"#e8b04a",jar:"#e9e2d0",em:"🔶",img:"DF-AMB-101 - Amber Fragrance.png"},
 {c:"DF-OWR-102",n:"Oud Wood & Rose",a:"عود و ورد",d:"Smoky oud softened by velvety rose petals for a rich, balanced signature.",bg:["#6b1226","#2a0a12"],liq:"#e8a63a",jar:"#c2183a",em:"🌹",img:"DF-OWR-102 - Oud Wood & Rose.png"},
