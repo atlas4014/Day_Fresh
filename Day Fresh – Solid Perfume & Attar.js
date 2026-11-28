@@ -1,5 +1,5 @@
 var WA="966548035751"; // WhatsApp number (country code, no +)
-var P=[
+var BASE=[
 {c:"DF-AMB-101",n:"Amber Fragrance",a:"عطر العنبر",d:"Warm amber opens with a resinous glow, then settles into a smooth, golden sweetness.",bg:["#0f3a52","#0a1f30"],liq:"#e8b04a",jar:"#e9e2d0",em:"🔶",img:"DF-AMB-101 - Amber Fragrance.png"},
 {c:"DF-OWR-102",n:"Oud Wood & Rose",a:"عود و ورد",d:"Smoky oud softened by velvety rose petals for a rich, balanced signature.",bg:["#6b1226","#2a0a12"],liq:"#e8a63a",jar:"#c2183a",em:"🌹",img:"DF-OWR-102 - Oud Wood & Rose.png"},
 {c:"DF-SND-103",n:"Sandalwood Fragrance",a:"عطر الصندل",d:"Creamy sandalwood brings a calm, warm woodiness with a soft, comforting finish.",bg:["#b07a45","#5a3719"],liq:"#f0c874",jar:"#f2e6cf",em:"🪵",img:"DF-SND-103 - Sandalwood Fragrance.png"},
@@ -12,6 +12,21 @@ var P=[
 {c:"DF-VAN-110",n:"Luxury Vanilla",a:"فانيليا فاخر",d:"Sweet vanilla feels cosy and creamy, leaving a soft scent that is easy to love.",bg:["#d8b88c","#7b5a35"],liq:"#f1d38d",jar:"#fff1d6",em:"🤍",img:"DF-VAN-110 - Luxury Vanilla.png"},
 {c:"DF-BER-111",n:"Luxury Bergamot",a:"برغموت فاخر",d:"Citrus-bright bergamot lifts a smooth oud base for a fresh yet refined finish.",bg:["#4f7a3a","#1c3411"],liq:"#e8d36a",jar:"#e8f0c2",em:"🍋",img:"DF-BER-111 - Luxury Bergamot.png"}
 ];
+var P=BASE.map(function(p){var copy={};for(var k in p)copy[k]=p[k];copy.img=p.img?"Attar images/"+p.img:"";return copy});
+async function loadProducts(){
+ try{
+  var query='*[_type == "product"] | order(code asc){"c": code, "n": name, "a": arabicName, "d": description, price, "img": image.asset->url}';
+  var response=await fetch("https://YOUR_PROJECT_ID.apicdn.sanity.io/v2025-01-01/data/query/production?query="+encodeURIComponent(query));
+  if(!response.ok)throw new Error("Sanity request failed: "+response.status);
+  var data=await response.json();
+  if(!data||!data.result||!data.result.length)return;
+  var products=data.result.map(function(item){
+   var base=BASE.find(function(p){return p.c==item.c});
+   return {c:item.c,n:item.n,a:item.a||"",d:item.d||"",price:item.price,img:item.img||(base&&base.img?"Attar images/"+base.img:""),bg:base?base.bg:["#333","#111"],liq:base?base.liq:"#e8b04a",jar:base?base.jar:"#e9e2d0",em:base?base.em:"✨"};
+  });
+  P=products;render();drawCart();
+ }catch(e){console.error(e)}
+}
 var PRICE=10, cart={}, lang="en";
 try{cart=JSON.parse(localStorage.getItem("dfcart")||"{}")}catch(e){}
 var T={ar:{n1:"المتجر",n2:"لماذا العطر",n3:"طريقة الاستخدام",cart:"السلة",tag:"عطر صلب وعطور · تأسست 2026",h1:"عطر الأناقة.<br>ثقة تشعر بها.",hp:"زيت عطري خالٍ من الكحول مع عطر صلب كريمي. بزيت الجوجوبا وزبدة الشيا ومثبتات فاخرة لرائحة تدوم طوال اليوم. 10 ريال فقط للعلبة.",shop:"تسوق المجموعة",coll:"المجموعة",collp:"مجموعة من العطور الفاخرة للاستخدام اليومي",feat:"عطور مميزة",wh:"لماذا العطر أفضل من العطور العادية",whp:"العطر كما يجب أن يُلبس",w1t:"يدوم أطول",w1:"العطر زيت مركز بلا كحول يتبخر. يتغلغل في البشرة ويفوح من 8 إلى 12 ساعة، بينما يتلاشى البخاخ في 2 إلى 3 ساعات.",w2t:"نقي ولطيف على البشرة",w2:"خالٍ من الكحول والبارابين. زيت الجوجوبا وزبدة الشيا ترطبان البشرة.",w3t:"رائحة قريبة وراقية",w3:"يتفاعل مع حرارة جسمك ويبقى أنيقاً دون مبالغة، مناسب للعمل والصلاة والمساء.",w4t:"آمن للحمل والسفر",w4:"عطر صلب يناسب الجيب ولا ينسكب. مثالي للسفر وكهدية.",tr:"العطر البخاخ التقليدي",r1:"الأساس",r1a:"زيوت وزبدات طبيعية",r1b:"كحول 70–90%",r2:"الثبات",r3:"ملمس البشرة",r3a:"مرطب",r3b:"قد يجفف أو يهيج",r4:"السفر",r4a:"لا ينسكب، بحجم الجيب",r4b:"زجاج، تسرب، قيود الطيران",ho:"أين تضع العطر",hop:"نقاط النبض أدفأ فتفوح الرائحة بجمال",s1:"<b>المعصمان:</b> لمسة صغيرة على كل معصم دون فركهما.",s2:"<b>الرقبة وخلف الأذنين:</b> نقاط دافئة تنشر الرائحة طبيعياً.",s3:"<b>الملابس:</b> لمسة على الياقة أو الجيب لثبات أطول.",s4:"<b>العطر الصلب:</b> افرك الإصبع على العطر ودفئه ثم ضعه. استخدم الزيت لطبقة أعمق.",ft:"فن الفخامة اليومية · يدوم طويلاً · خالٍ من الكحول · زيوت طبيعية",yc:"سلتك",tot:"الإجمالي",co:"اطلب عبر واتساب"}};
@@ -19,7 +34,7 @@ function art(p){var l=p.liq,j=p.jar;return '<svg viewBox="0 0 260 230"><defs><li
 '<rect x="150" y="150" width="90" height="62" rx="10" fill="'+j+'"/><rect x="146" y="140" width="98" height="20" rx="8" fill="'+j+'" stroke="#0003"/><circle cx="195" cy="182" r="17" fill="#fff" opacity=".85"/><circle cx="195" cy="182" r="9" fill="#d4af5f"/>'+
 '<rect x="55" y="62" width="62" height="150" rx="10" fill="'+l+'" opacity=".95"/><rect x="55" y="62" width="62" height="150" rx="10" fill="url(#g'+p.c+')"/><rect x="55" y="112" width="62" height="64" fill="#0a0a0a"/><circle cx="86" cy="130" r="9" fill="#d4af5f"/><rect x="66" y="146" width="40" height="3" fill="#d4af5f"/><rect x="70" y="154" width="32" height="2" fill="#d4af5f" opacity=".6"/>'+
 '<rect x="70" y="30" width="32" height="34" rx="6" fill="#ffffff" opacity=".55"/><rect x="80" y="14" width="12" height="18" rx="3" fill="#fff" opacity=".7"/></svg>'}
-function card(p){var visual=p.img?'<img src="Attar images/'+p.img+'" alt="'+p.n+'">':'<span class="em" style="top:30%;inset-inline-start:12%">'+p.em+'</span><span class="em" style="top:55%;inset-inline-end:10%;font-size:22px">'+p.em+'</span>'+art(p);return '<div class="card"><div class="art" style="background:radial-gradient(circle at 50% 100%,'+p.bg[0]+','+p.bg[1]+')"><span class="code">'+p.c+'</span>'+visual+'</div><div class="info"><h3>'+p.n+'</h3><div class="ar">'+p.a+'</div><small>'+p.d+'</small><div class="buy"><div class="price">'+PRICE+' <span>SAR</span></div><button class="btn" data-add="'+p.c+'">'+(lang=="ar"?"أضف للسلة":"Add to Cart")+'</button></div></div></div>'}
+function card(p){var visual=p.img?'<img src="'+p.img+'" alt="'+p.n+'">':'<span class="em" style="top:30%;inset-inline-start:12%">'+p.em+'</span><span class="em" style="top:55%;inset-inline-end:10%;font-size:22px">'+p.em+'</span>'+art(p);return '<div class="card"><div class="art" style="background:radial-gradient(circle at 50% 100%,'+p.bg[0]+','+p.bg[1]+')"><span class="code">'+p.c+'</span>'+visual+'</div><div class="info"><h3>'+p.n+'</h3><div class="ar">'+p.a+'</div><small>'+p.d+'</small><div class="buy"><div class="price">'+(p.price!=null ? p.price : PRICE)+' <span>SAR</span></div><button class="btn" data-add="'+p.c+'">'+(lang=="ar"?"أضف للسلة":"Add to Cart")+'</button></div></div></div>'}
 var F="All";
 function render(){
  var cats=["All","Oud","Floral","Woody","Fresh & Sweet"],map={"DF-AMB-101":"Woody","DF-OWR-102":"Oud","DF-SND-103":"Woody","DF-OUD-104":"Oud","DF-PAT-105":"Woody","DF-ROS-106":"Floral","DF-LAV-107":"Floral","DF-JAS-108":"Floral","DF-SAF-109":"Woody","DF-VAN-110":"Fresh & Sweet","DF-BER-111":"Fresh & Sweet"};
@@ -29,8 +44,8 @@ function render(){
 function save(){try{localStorage.setItem("dfcart",JSON.stringify(cart))}catch(e){}}
 function drawCart(){
  var h="",n=0,t=0;
- Object.keys(cart).forEach(function(c){var p=P.find(function(x){return x.c==c});if(!p)return;var q=cart[c];n+=q;t+=q*PRICE;
- h+='<div class="it"><div class="n">'+(lang=="ar"?p.a:p.n)+'<br><small>'+c+'</small></div><div class="q"><button data-m="'+c+'">−</button>'+q+'<button data-p="'+c+'">+</button></div><b>'+q*PRICE+' SAR</b></div>'});
+ Object.keys(cart).forEach(function(c){var p=P.find(function(x){return x.c==c});if(!p)return;var q=cart[c],price=p.price!=null ? p.price : PRICE;n+=q;t+=q*price;
+ h+='<div class="it"><div class="n">'+(lang=="ar"?p.a:p.n)+'<br><small>'+c+'</small></div><div class="q"><button data-m="'+c+'">−</button>'+q+'<button data-p="'+c+'">+</button></div><b>'+q*price+' SAR</b></div>'});
  document.getElementById("items").innerHTML=h||'<p style="color:var(--mute);padding:30px 0;text-align:center">'+(lang=="ar"?"السلة فارغة":"Your cart is empty")+'</p>';
  document.getElementById("cnt").textContent=n;document.getElementById("total").textContent=t+" SAR";save();
 }
@@ -71,7 +86,7 @@ document.addEventListener("click",function(e){var t=e.target;
 document.getElementById("checkout").onclick=function(){
  var k=Object.keys(cart);if(!k.length){toast(lang=="ar"?"السلة فارغة":"Cart is empty");return}
  var m="Hello Day Fresh, I'd like to order:\n",t=0;
- k.forEach(function(c){var p=P.find(function(x){return x.c==c});m+="• "+p.n+" ["+c+"] x"+cart[c]+" = "+cart[c]*PRICE+" SAR\n";t+=cart[c]*PRICE});
+ k.forEach(function(c){var p=P.find(function(x){return x.c==c}),price=p.price!=null ? p.price : PRICE;m+="• "+p.n+" ["+c+"] x"+cart[c]+" = "+cart[c]*price+" SAR\n";t+=cart[c]*price});
  m+="Total: "+t+" SAR";window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(m),"_blank");
 };
 var EN={};document.querySelectorAll("[data-i]").forEach(function(e){EN[e.dataset.i]=e.innerHTML});
@@ -81,4 +96,4 @@ document.getElementById("lang").onclick=function(){
  document.querySelectorAll("[data-i]").forEach(function(e){var k=e.dataset.i;e.innerHTML=lang=="ar"&&T.ar[k]?T.ar[k]:EN[k]});
  document.getElementById("cnt");render();drawCart();
 };
-render();drawCart();
+render();drawCart();loadProducts();
