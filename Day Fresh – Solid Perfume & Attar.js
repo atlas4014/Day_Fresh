@@ -16,7 +16,7 @@ var P=BASE.map(function(p){var copy={};for(var k in p)copy[k]=p[k];copy.img=p.im
 async function loadProducts(){
  try{
   var query='*[_type == "product"] | order(code asc){"c": code, "n": name, "a": arabicName, "d": description, price, "img": image.asset->url}';
-  var response=await fetch("https://YOUR_PROJECT_ID.apicdn.sanity.io/v2025-01-01/data/query/production?query="+encodeURIComponent(query));
+  var response=await fetch("https://39d483xv.apicdn.sanity.io/v2025-01-01/data/query/production?query="+encodeURIComponent(query));
   if(!response.ok)throw new Error("Sanity request failed: "+response.status);
   var data=await response.json();
   if(!data||!data.result||!data.result.length)return;
