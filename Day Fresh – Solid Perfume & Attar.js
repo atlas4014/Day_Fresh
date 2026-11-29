@@ -15,16 +15,16 @@ var BASE=[
 var P=BASE.map(function(p){var copy={};for(var k in p)copy[k]=p[k];copy.img=p.img?"Attar images/"+p.img:"";return copy});
 async function loadProducts(){
  try{
-  var query='*[_type == "product"] | order(code asc){"c": code, "n": name, "a": arabicName, "d": description, price, "img": image.asset->url}';
+  var query='*[_type == "product"] | order(code asc){"c": code, "n": name, "a": arabicName, "d": description, price, "img": image.asset->url, featured, "showcase": showcaseImage.asset->url, hideDefaultShowcase}';
   var response=await fetch("https://39d483xv.apicdn.sanity.io/v2025-01-01/data/query/production?query="+encodeURIComponent(query));
   if(!response.ok)throw new Error("Sanity request failed: "+response.status);
   var data=await response.json();
   if(!data||!data.result||!data.result.length)return;
   var products=data.result.map(function(item){
    var base=BASE.find(function(p){return p.c==item.c});
-   return {c:item.c,n:item.n,a:item.a||"",d:item.d||"",price:item.price,img:item.img||(base&&base.img?"Attar images/"+base.img:""),bg:base?base.bg:["#333","#111"],liq:base?base.liq:"#e8b04a",jar:base?base.jar:"#e9e2d0",em:base?base.em:"✨"};
+   return {c:item.c,n:item.n,a:item.a||"",d:item.d||"",price:item.price,img:item.img||(base&&base.img?"Attar images/"+base.img:""),featured:!!item.featured,showcase:item.showcase||"",hideDefault:!!item.hideDefaultShowcase,bg:base?base.bg:["#333","#111"],liq:base?base.liq:"#e8b04a",jar:base?base.jar:"#e9e2d0",em:base?base.em:"✨"};
   });
-  P=products;render();drawCart();
+  P=products;render();buildShowcase();drawCart();
  }catch(e){console.error(e)}
 }
 var PRICE=10, cart={}, lang="en";
@@ -61,6 +61,53 @@ function showShowcase(index){
 function startShowcaseTimer(){
  clearInterval(showcaseTimer);
  showcaseTimer=setInterval(function(){showShowcase(showcaseIndex+1)},5000);
+}
+var DEFAULT_SHOWCASE=[
+ {c:"DF-AMB-101",src:"Showcasing attar/DF-AMB-101-showcase.jpg",alt:"Amber Fragrance showcase"},
+ {c:"DF-OUD-104",src:"Showcasing attar/DF-OUD-104-showcase.jpg",alt:"Oud Fragrance showcase"},
+ {c:"DF-ROS-106",src:"Showcasing attar/DF-ROS-106-showcase.jpg",alt:"Luxury Rose showcase"},
+ {c:"DF-SND-103",src:"Showcasing attar/DF-SND-103-showcase.jpg",alt:"Sandalwood Fragrance showcase"}
+];
+
+function buildShowcase(){
+ var section=document.querySelector(".showcase");
+ var track=document.querySelector(".showcase-track");
+ var dotsBox=document.querySelector(".showcase-dots");
+ if(!section||!track||!dotsBox) return;
+ var byCode={};
+ P.forEach(function(p){byCode[p.c]=p});
+ var slides=[];
+ DEFAULT_SHOWCASE.forEach(function(d){
+  var p=byCode[d.c];
+  if(p&&p.hideDefault) return;
+  if(p&&p.featured&&p.showcase) return;
+  slides.push({src:d.src,alt:d.alt});
+ });
+ P.forEach(function(p){
+  if(p.featured&&p.showcase) slides.push({src:p.showcase,alt:p.n+" showcase"});
+ });
+ clearInterval(showcaseTimer);
+ if(!slides.length){section.style.display="none";return}
+ section.style.display="";
+ track.innerHTML="";
+ dotsBox.innerHTML="";
+ slides.forEach(function(s,i){
+  var fig=document.createElement("figure");
+  fig.className="showcase-slide"+(i==0?" is-active":"");
+  var img=document.createElement("img");
+  img.src=s.src;
+  img.alt=s.alt;
+  fig.appendChild(img);
+  track.appendChild(fig);
+  var dot=document.createElement("button");
+  dot.type="button";
+  dot.className="showcase-dot"+(i==0?" is-active":"");
+  dot.setAttribute("aria-label","Show image "+(i+1));
+  dot.addEventListener("click",function(){showShowcase(i);startShowcaseTimer()});
+  dotsBox.appendChild(dot);
+ });
+ showShowcase(0);
+ startShowcaseTimer();
 }
 document.querySelectorAll(".showcase-slide").forEach(function(_,i){
  var dot=document.createElement("button");
