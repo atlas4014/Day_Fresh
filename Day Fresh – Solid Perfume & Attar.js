@@ -36,7 +36,6 @@ function art(p){var l=p.liq,j=p.jar,id=String(p.c||"").replace(/[^a-zA-Z0-9_-]/g
 '<rect x="55" y="62" width="62" height="150" rx="10" fill="'+l+'" opacity=".95"/><rect x="55" y="62" width="62" height="150" rx="10" fill="url(#g'+id+')"/><rect x="55" y="112" width="62" height="64" fill="#0a0a0a"/><circle cx="86" cy="130" r="9" fill="#d4af5f"/><rect x="66" y="146" width="40" height="3" fill="#d4af5f"/><rect x="70" y="154" width="32" height="2" fill="#d4af5f" opacity=".6"/>'+
 '<rect x="70" y="30" width="32" height="34" rx="6" fill="#ffffff" opacity=".55"/><rect x="80" y="14" width="12" height="18" rx="3" fill="#fff" opacity=".7"/></svg>'}
 function card(p){var visual=p.img?'<img src="'+escapeHtml(p.img)+'" alt="'+escapeHtml(p.n)+'">':'<span class="em" style="top:30%;inset-inline-start:12%">'+escapeHtml(p.em)+'</span><span class="em" style="top:55%;inset-inline-end:10%;font-size:22px">'+escapeHtml(p.em)+'</span>'+art(p);return '<div class="card"><div class="art" style="background:radial-gradient(circle at 50% 100%,'+p.bg[0]+','+p.bg[1]+')"><span class="code">'+escapeHtml(p.c)+'</span>'+visual+'</div><div class="info"><h3>'+escapeHtml(p.n)+'</h3><div class="ar">'+escapeHtml(p.a)+'</div><small>'+escapeHtml(p.d)+'</small><div class="buy"><div class="price">'+escapeHtml(p.price!=null ? p.price : PRICE)+' <span>SAR</span></div><button class="btn" data-add="'+escapeHtml(p.c)+'">'+(lang=="ar"?"أضف للسلة":"Add to Cart")+'</button></div></div></div>'}
-var F="All";
 function buildCategoryBar(){
  var bar=document.getElementById("catBar"),categories=[],seen={};
  P.forEach(function(p){
@@ -69,10 +68,8 @@ function buildCategoryBar(){
  });
 }
 function render(){
- var cats=["All","Oud","Floral","Woody","Fresh & Sweet"],map={"DF-AMB-101":"Woody","DF-OWR-102":"Oud","DF-SND-103":"Woody","DF-OUD-104":"Oud","DF-PAT-105":"Woody","DF-ROS-106":"Floral","DF-LAV-107":"Floral","DF-JAS-108":"Floral","DF-SAF-109":"Woody","DF-VAN-110":"Fresh & Sweet","DF-BER-111":"Fresh & Sweet"};
- document.getElementById("filters").innerHTML=cats.map(function(c){return '<button class="'+(c==F?"on":"")+'" data-f="'+c+'">'+c+'</button>'}).join("");
  var list=activeCat=="all"?P:P.filter(function(p){return p.cat&&p.cat.id===activeCat});
- document.getElementById("grid").innerHTML=list.filter(function(p){return F=="All"||map[p.c]==F}).map(card).join("");
+ document.getElementById("grid").innerHTML=list.map(card).join("");
 }
 function save(){try{localStorage.setItem("dfcart",JSON.stringify(cart))}catch(e){}}
 function drawCart(){
@@ -159,7 +156,6 @@ document.addEventListener("click",function(e){var t=e.target;
  if(t.dataset.add){cart[t.dataset.add]=(cart[t.dataset.add]||0)+1;drawCart();toast(lang=="ar"?"تمت الإضافة إلى السلة":"Added to cart")}
  if(t.dataset.p){cart[t.dataset.p]++;drawCart()}
  if(t.dataset.m){if(--cart[t.dataset.m]<=0)delete cart[t.dataset.m];drawCart()}
- if(t.dataset.f){F=t.dataset.f;render()}
  if(t.closest("#cartBtn"))openCart(true);
  if(t.id=="close"||t.id=="shade")openCart(false);
 });
