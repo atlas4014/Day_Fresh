@@ -15,19 +15,19 @@ var BASE=[
 var P=BASE.map(function(p){var copy={};for(var k in p)copy[k]=p[k];copy.img=p.img?"Attar images/"+p.img:"";return copy});
 async function loadProducts(){
  try{
-  var query='*[_type == "product"] | order(code asc){"c": code, "n": name, "a": arabicName, "d": description, price, "img": image.asset->url, featured, "showcase": showcaseImage.asset->url, hideDefaultShowcase}';
+  var query='*[_type == "product"] | order(code asc){"c": code, "n": name, "a": arabicName, "d": description, price, "img": image.asset->url, featured, "showcase": showcaseImage.asset->url, hideDefaultShowcase, "cat": category->{"id": _id, "n": name, "order": order}}';
   var response=await fetch("https://39d483xv.apicdn.sanity.io/v2025-01-01/data/query/production?query="+encodeURIComponent(query));
   if(!response.ok)throw new Error("Sanity request failed: "+response.status);
   var data=await response.json();
   if(!data||!data.result||!data.result.length)return;
   var products=data.result.map(function(item){
    var base=BASE.find(function(p){return p.c==item.c});
-   return {c:item.c,n:item.n,a:item.a||"",d:item.d||"",price:item.price,img:item.img||(base&&base.img?"Attar images/"+base.img:""),featured:!!item.featured,showcase:item.showcase||"",hideDefault:!!item.hideDefaultShowcase,bg:base?base.bg:["#333","#111"],liq:base?base.liq:"#e8b04a",jar:base?base.jar:"#e9e2d0",em:base?base.em:"✨"};
+   return {c:item.c,n:item.n,a:item.a||"",d:item.d||"",price:item.price,img:item.img||(base&&base.img?"Attar images/"+base.img:""),featured:!!item.featured,showcase:item.showcase||"",hideDefault:!!item.hideDefaultShowcase,cat:item.cat||null,bg:base?base.bg:["#333","#111"],liq:base?base.liq:"#e8b04a",jar:base?base.jar:"#e9e2d0",em:base?base.em:"✨"};
   });
-  P=products;render();buildShowcase();drawCart();
+  P=products;buildCategoryBar();render();buildShowcase();drawCart();
  }catch(e){console.error(e)}
 }
-var PRICE=10, cart={}, lang="en";
+var PRICE=10, cart={}, lang="en", activeCat="all";
 try{cart=JSON.parse(localStorage.getItem("dfcart")||"{}")}catch(e){}
 var T={ar:{n1:"المتجر",n2:"لماذا العطر",n3:"طريقة الاستخدام",cart:"السلة",tag:"عطر صلب وعطور · تأسست 2026",h1:"عطر الأناقة.<br>ثقة تشعر بها.",hp:"زيت عطري خالٍ من الكحول مع عطر صلب كريمي. بزيت الجوجوبا وزبدة الشيا ومثبتات فاخرة لرائحة تدوم طوال اليوم. 10 ريال فقط للعلبة.",shop:"تسوق المجموعة",coll:"المجموعة",collp:"مجموعة من العطور الفاخرة للاستخدام اليومي",feat:"عطور مميزة",wh:"لماذا العطر أفضل من العطور العادية",whp:"العطر كما يجب أن يُلبس",w1t:"يدوم أطول",w1:"العطر زيت مركز بلا كحول يتبخر. يتغلغل في البشرة ويفوح من 8 إلى 12 ساعة، بينما يتلاشى البخاخ في 2 إلى 3 ساعات.",w2t:"نقي ولطيف على البشرة",w2:"خالٍ من الكحول والبارابين. زيت الجوجوبا وزبدة الشيا ترطبان البشرة.",w3t:"رائحة قريبة وراقية",w3:"يتفاعل مع حرارة جسمك ويبقى أنيقاً دون مبالغة، مناسب للعمل والصلاة والمساء.",w4t:"آمن للحمل والسفر",w4:"عطر صلب يناسب الجيب ولا ينسكب. مثالي للسفر وكهدية.",tr:"العطر البخاخ التقليدي",r1:"الأساس",r1a:"زيوت وزبدات طبيعية",r1b:"كحول 70–90%",r2:"الثبات",r3:"ملمس البشرة",r3a:"مرطب",r3b:"قد يجفف أو يهيج",r4:"السفر",r4a:"لا ينسكب، بحجم الجيب",r4b:"زجاج، تسرب، قيود الطيران",ho:"أين تضع العطر",hop:"نقاط النبض أدفأ فتفوح الرائحة بجمال",s1:"<b>المعصمان:</b> لمسة صغيرة على كل معصم دون فركهما.",s2:"<b>الرقبة وخلف الأذنين:</b> نقاط دافئة تنشر الرائحة طبيعياً.",s3:"<b>الملابس:</b> لمسة على الياقة أو الجيب لثبات أطول.",s4:"<b>العطر الصلب:</b> افرك الإصبع على العطر ودفئه ثم ضعه. استخدم الزيت لطبقة أعمق.",ft:"فن الفخامة اليومية · يدوم طويلاً · خالٍ من الكحول · زيوت طبيعية",yc:"سلتك",tot:"الإجمالي",co:"اطلب عبر واتساب"}};
 function escapeHtml(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -37,10 +37,42 @@ function art(p){var l=p.liq,j=p.jar,id=String(p.c||"").replace(/[^a-zA-Z0-9_-]/g
 '<rect x="70" y="30" width="32" height="34" rx="6" fill="#ffffff" opacity=".55"/><rect x="80" y="14" width="12" height="18" rx="3" fill="#fff" opacity=".7"/></svg>'}
 function card(p){var visual=p.img?'<img src="'+escapeHtml(p.img)+'" alt="'+escapeHtml(p.n)+'">':'<span class="em" style="top:30%;inset-inline-start:12%">'+escapeHtml(p.em)+'</span><span class="em" style="top:55%;inset-inline-end:10%;font-size:22px">'+escapeHtml(p.em)+'</span>'+art(p);return '<div class="card"><div class="art" style="background:radial-gradient(circle at 50% 100%,'+p.bg[0]+','+p.bg[1]+')"><span class="code">'+escapeHtml(p.c)+'</span>'+visual+'</div><div class="info"><h3>'+escapeHtml(p.n)+'</h3><div class="ar">'+escapeHtml(p.a)+'</div><small>'+escapeHtml(p.d)+'</small><div class="buy"><div class="price">'+escapeHtml(p.price!=null ? p.price : PRICE)+' <span>SAR</span></div><button class="btn" data-add="'+escapeHtml(p.c)+'">'+(lang=="ar"?"أضف للسلة":"Add to Cart")+'</button></div></div></div>'}
 var F="All";
+function buildCategoryBar(){
+ var bar=document.getElementById("catBar"),categories=[],seen={};
+ P.forEach(function(p){
+  if(p.cat&&p.cat.id&&!seen[p.cat.id]){seen[p.cat.id]=true;categories.push(p.cat)}
+ });
+ categories.sort(function(a,b){
+  var orderA=Number(a.order)||0,orderB=Number(b.order)||0;
+  return orderA-orderB||String(a.n||"").localeCompare(String(b.n||""));
+ });
+ if(!categories.some(function(cat){return cat.id===activeCat}))activeCat="all";
+ bar.textContent="";
+ if(!categories.length){bar.style.display="none";return}
+ bar.style.display="flex";
+ function addButton(id,label){
+  var button=document.createElement("button");
+  button.type="button";
+  button.textContent=label;
+  button.className=activeCat===id?"is-active":"";
+  button.setAttribute("aria-pressed",activeCat===id?"true":"false");
+  button.addEventListener("click",function(){
+   activeCat=id;
+   buildCategoryBar();
+   render();
+  });
+  bar.appendChild(button);
+ }
+ addButton("all",lang=="ar"?"الكل":"All");
+ categories.forEach(function(cat){
+  addButton(cat.id,cat.n);
+ });
+}
 function render(){
  var cats=["All","Oud","Floral","Woody","Fresh & Sweet"],map={"DF-AMB-101":"Woody","DF-OWR-102":"Oud","DF-SND-103":"Woody","DF-OUD-104":"Oud","DF-PAT-105":"Woody","DF-ROS-106":"Floral","DF-LAV-107":"Floral","DF-JAS-108":"Floral","DF-SAF-109":"Woody","DF-VAN-110":"Fresh & Sweet","DF-BER-111":"Fresh & Sweet"};
  document.getElementById("filters").innerHTML=cats.map(function(c){return '<button class="'+(c==F?"on":"")+'" data-f="'+c+'">'+c+'</button>'}).join("");
- document.getElementById("grid").innerHTML=P.filter(function(p){return F=="All"||map[p.c]==F}).map(card).join("");
+ var list=activeCat=="all"?P:P.filter(function(p){return p.cat&&p.cat.id===activeCat});
+ document.getElementById("grid").innerHTML=list.filter(function(p){return F=="All"||map[p.c]==F}).map(card).join("");
 }
 function save(){try{localStorage.setItem("dfcart",JSON.stringify(cart))}catch(e){}}
 function drawCart(){
@@ -142,6 +174,6 @@ document.getElementById("lang").onclick=function(){
  lang=lang=="en"?"ar":"en";document.documentElement.lang=lang;document.body.dir=lang=="ar"?"rtl":"ltr";
  this.textContent=lang=="ar"?"English":"العربية";
  document.querySelectorAll("[data-i]").forEach(function(e){var k=e.dataset.i;e.innerHTML=lang=="ar"&&T.ar[k]?T.ar[k]:EN[k]});
- document.getElementById("cnt");render();drawCart();
+ document.getElementById("cnt");buildCategoryBar();render();drawCart();
 };
 render();drawCart();loadProducts();
