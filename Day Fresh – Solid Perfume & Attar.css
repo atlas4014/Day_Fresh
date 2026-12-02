@@ -62,7 +62,7 @@ section{padding:70px 0}
 .buy{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px}
 .price{font-size:20px;color:var(--ink);font-weight:700}.price span{font-size:12px;color:var(--gold)}
 .combo-badge{align-self:flex-start;background:var(--gold);color:#1a1405;padding:2px 8px;border-radius:3px;font:700 10px 'Montserrat','Segoe UI',Tahoma,Arial,sans-serif;letter-spacing:.08em}
-.combo-items{color:var(--mute);font-size:12px}
+.combo-includes{color:var(--mute);font-size:12px}
 .combo-pricing{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .combo-pricing del{color:var(--mute);font-size:13px;font-weight:400}
 .combo-saving{color:var(--gold2);font-size:12px;font-weight:600}

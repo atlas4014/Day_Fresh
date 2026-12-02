@@ -31,14 +31,13 @@ async function loadProducts(){
 async function loadCombos(){
  var section=document.getElementById("combos");
  try{
-  var query='*[_type == "combo" && active == true]{code, name, arabicName, description, price, inStock, "image": image.asset->url, "showcaseImage": showcaseImage.asset->url, items[]->{code, name, arabicName, price, inStock}}';
+  var query='*[_type == "combo"]{ code, name, arabicName, description, price, originalPrice, includes, inStock, "image": image.asset->url, "showcaseImage": showcaseImage.asset->url }';
   var response=await fetch("https://39d483xv.apicdn.sanity.io/v2025-01-01/data/query/production?query="+encodeURIComponent(query));
   if(!response.ok)return;
   var data=await response.json();
   if(!data||!data.result||!data.result.length)return;
   C=data.result.map(function(item){
-   var items=item.items||[];
-   return {c:item.code,n:item.name,a:item.arabicName||item.name||"",d:item.description||"",price:item.price,img:item.image||"",inStock:item.inStock!==false&&!items.some(function(product){return product.inStock===false}),isCombo:true,items:items,liq:"#e8b04a",jar:"#e9e2d0",em:"✨"};
+   return {c:item.code,n:item.name,a:item.arabicName||item.name||"",d:item.description||"",price:item.price,originalPrice:item.originalPrice,includes:item.includes||"",img:item.image||"",inStock:item.inStock!==false,isCombo:true,liq:"#e8b04a",jar:"#e9e2d0",em:"✨"};
   });
   renderCombos();
   drawCart();
@@ -56,9 +55,11 @@ function card(p){
  var visual=p.img?'<img src="'+escapeHtml(p.img)+'" alt="'+escapeHtml(p.n)+'" width="1200" height="1600" loading="lazy">':'<span class="em" style="top:30%;inset-inline-start:12%">'+escapeHtml(p.em||"✨")+'</span><span class="em" style="top:55%;inset-inline-end:10%;font-size:22px">'+escapeHtml(p.em||"✨")+'</span>'+art(p);
  var price=p.price!=null?p.price:PRICE,soldOut=p.inStock===false,details="",priceMarkup='<div class="price">'+escapeHtml(price)+' <span>SAR</span></div>';
  if(p.isCombo){
-  var originalTotal=p.items.reduce(function(total,item){return total+(item.price!=null?Number(item.price):PRICE)},0),saving=originalTotal-price;
-  details='<span class="combo-badge">'+(lang=="ar"?"مجموعة":"COMBO")+'</span><div class="combo-items">'+(lang=="ar"?"تتضمن: ":"Includes: ")+p.items.map(function(item){return escapeHtml(lang=="ar"&&item.arabicName?item.arabicName:item.name)}).join(", ")+'</div>';
-  priceMarkup='<div class="combo-pricing"><del>'+escapeHtml(originalTotal)+' SAR</del><strong class="price">'+escapeHtml(price)+' <span>SAR</span></strong>'+(saving>0?'<span class="combo-saving">'+(lang=="ar"?"وفر ":"Save ")+escapeHtml(saving)+(lang=="ar"?" ر.س":" SAR")+'</span>':"")+'</div>';
+  details='<span class="combo-badge">'+(lang=="ar"?"مجموعة":"COMBO")+'</span>'+(p.includes?'<div class="combo-includes">'+(lang=="ar"?"يتضمن: ":"Includes: ")+escapeHtml(p.includes)+'</div>':"");
+  if(p.originalPrice!=null&&p.originalPrice>price){
+   var saving=p.originalPrice-price;
+   priceMarkup='<div class="combo-pricing"><del>'+escapeHtml(p.originalPrice)+' SAR</del><strong class="price">'+escapeHtml(price)+' <span>SAR</span></strong><span class="combo-saving">'+(lang=="ar"?"وفر ":"Save ")+escapeHtml(saving)+(lang=="ar"?" ر.س":" SAR")+'</span></div>';
+  }
  }
  return '<div class="card"><div class="art"><span class="code">'+escapeHtml(p.c)+'</span>'+visual+'</div><div class="info"><h3>'+escapeHtml(p.n)+'</h3>'+details+'<small>'+escapeHtml(p.d)+'</small><div class="buy">'+priceMarkup+'<button class="btn" data-add="'+escapeHtml(p.c)+'"'+(soldOut?" disabled":"")+'>'+(soldOut?(lang=="ar"?"نفد من المخزون":"Sold Out"):(lang=="ar"?"أضف للسلة":"Add to Cart"))+'</button></div></div></div>'
 }
@@ -102,7 +103,11 @@ function renderCombos(){
  document.getElementById("comboGrid").innerHTML=C.map(card).join("");
  section.hidden=!C.length;
 }
-function findItem(code){return P.find(function(item){return item.c==code})||C.find(function(item){return item.c==code})}
+function findItem(code){
+ var product=P.find(function(item){return item.c==code}),combo=C.find(function(item){return item.c==code});
+ if(product&&combo)console.warn("Duplicate product/combo code: "+code);
+ return product||combo;
+}
 function save(){try{localStorage.setItem("dfcart",JSON.stringify(cart))}catch(e){}}
 function drawCart(){
  var h="",n=0,t=0;
@@ -194,7 +199,7 @@ document.addEventListener("click",function(e){var t=e.target;
 document.getElementById("checkout").onclick=function(){
  var k=Object.keys(cart);if(!k.length){toast(lang=="ar"?"السلة فارغة":"Cart is empty");return}
  var m="Hello Day Fresh, I'd like to order:\n",t=0;
- k.forEach(function(c){var p=findItem(c);if(!p)return;var price=p.price!=null ? p.price : PRICE;if(p.isCombo){var included=p.items.map(function(item){return item.name}).join(", ");m+="• Combo: "+p.n+" ("+c+") x"+cart[c]+" - includes: "+included+" - "+price+" SAR = "+cart[c]*price+" SAR\n"}else{m+="• "+p.n+" ["+c+"] x"+cart[c]+" = "+cart[c]*price+" SAR\n"}t+=cart[c]*price});
+ k.forEach(function(c){var p=findItem(c);if(!p)return;var price=p.price!=null ? p.price : PRICE;if(p.isCombo){m+="• Combo: "+p.n+" ("+c+") x"+cart[c]+(p.includes?" - includes: "+p.includes:"")+" - "+price+" SAR = "+cart[c]*price+" SAR\n"}else{m+="• "+p.n+" ["+c+"] x"+cart[c]+" = "+cart[c]*price+" SAR\n"}t+=cart[c]*price});
  m+="Total: "+t+" SAR";window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(m),"_blank");
 };
 var EN={};document.querySelectorAll("[data-i]").forEach(function(e){EN[e.dataset.i]=e.innerHTML});
