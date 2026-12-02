@@ -16,16 +16,16 @@ var P=BASE.map(function(p){var copy={};for(var k in p)copy[k]=p[k];copy.img=p.im
 var C=[];
 async function loadProducts(){
  try{
-  var query='*[_type == "product"] | order(code asc){"c": code, "n": name, "a": arabicName, "d": description, price, inStock, "img": image.asset->url, featured, "showcase": showcaseImage.asset->url, hideDefaultShowcase, "cat": category->{"id": _id, "n": name, "a": arabicName, "order": order}}';
+  var query='*[_type == "product"] | order(code asc){"c": code, "n": name, "a": arabicName, "d": description, price, inStock, productType, "img": image.asset->url, featured, "showcase": showcaseImage.asset->url, hideDefaultShowcase, "cat": category->{"id": _id, "n": name, "a": arabicName, "order": order}}';
   var response=await fetch("https://39d483xv.apicdn.sanity.io/v2025-01-01/data/query/production?query="+encodeURIComponent(query));
   if(!response.ok)throw new Error("Sanity request failed: "+response.status);
   var data=await response.json();
   if(!data||!data.result||!data.result.length)return;
   var products=data.result.map(function(item){
    var base=BASE.find(function(p){return p.c==item.c});
-   return {c:item.c,n:item.n,a:item.a||"",d:item.d||"",price:item.price,inStock:item.inStock!==false,img:item.img||(base&&base.img?"Attar images/"+base.img:""),featured:!!item.featured,showcase:item.showcase||"",hideDefault:!!item.hideDefaultShowcase,cat:item.cat||null,bg:base?base.bg:["#333","#111"],liq:base?base.liq:"#e8b04a",jar:base?base.jar:"#e9e2d0",em:base?base.em:"✨"};
+   return {c:item.c,n:item.n,a:item.a||"",d:item.d||"",price:item.price,inStock:item.inStock!==false,productType:item.productType||"",img:item.img||(base&&base.img?"Attar images/"+base.img:""),featured:!!item.featured,showcase:item.showcase||"",hideDefault:!!item.hideDefaultShowcase,cat:item.cat||null,bg:base?base.bg:["#333","#111"],liq:base?base.liq:"#e8b04a",jar:base?base.jar:"#e9e2d0",em:base?base.em:"✨"};
   });
-  P=products;buildCategoryBar();render();buildShowcase();drawCart();
+  P=products;buildCategoryBar();buildTypeBar();render();buildShowcase();drawCart();
  }catch(e){console.error(e)}
 }
 async function loadCombos(){
@@ -43,9 +43,10 @@ async function loadCombos(){
   drawCart();
  }catch(e){C=[];section.hidden=true}
 }
-var PRICE=10, cart={}, lang="en", activeCat="all";
+var PRICE=10, cart={}, lang="en", activeCat="all", activeType="all";
 try{cart=JSON.parse(localStorage.getItem("dfcart")||"{}")}catch(e){}
 var T={ar:{n1:"المتجر",n2:"لماذا العطر",n3:"طريقة الاستخدام",cart:"السلة",tag:"عطر صلب وعطور · تأسست 2026",h1:"عطر الأناقة.<br>ثقة تشعر بها.",hp:"زيت عطري خالٍ من الكحول مع عطر صلب كريمي. بزيت الجوجوبا وزبدة الشيا ومثبتات فاخرة لرائحة تدوم طوال اليوم. 10 ريال فقط للعلبة.",shop:"تسوق المجموعة",combos:"عروض المجموعات",coll:"المجموعة",collp:"مجموعة من العطور الفاخرة للاستخدام اليومي",feat:"عطور مميزة",wh:"لماذا العطر أفضل من العطور العادية",whp:"العطر كما يجب أن يُلبس",w1t:"يدوم أطول",w1:"العطر زيت مركز بلا كحول يتبخر. يتغلغل في البشرة ويفوح من 8 إلى 12 ساعة، بينما يتلاشى البخاخ في 2 إلى 3 ساعات.",w2t:"نقي ولطيف على البشرة",w2:"خالٍ من الكحول والبارابين. زيت الجوجوبا وزبدة الشيا ترطبان البشرة.",w3t:"رائحة قريبة وراقية",w3:"يتفاعل مع حرارة جسمك ويبقى أنيقاً دون مبالغة، مناسب للعمل والصلاة والمساء.",w4t:"آمن للحمل والسفر",w4:"عطر صلب يناسب الجيب ولا ينسكب. مثالي للسفر وكهدية.",tr:"العطر البخاخ التقليدي",r1:"الأساس",r1a:"زيوت وزبدات طبيعية",r1b:"كحول 70–90%",r2:"الثبات",r3:"ملمس البشرة",r3a:"مرطب",r3b:"قد يجفف أو يهيج",r4:"السفر",r4a:"لا ينسكب، بحجم الجيب",r4b:"زجاج، تسرب، قيود الطيران",ho:"أين تضع العطر",hop:"نقاط النبض أدفأ فتفوح الرائحة بجمال",s1:"<b>المعصمان:</b> لمسة صغيرة على كل معصم دون فركهما.",s2:"<b>الرقبة وخلف الأذنين:</b> نقاط دافئة تنشر الرائحة طبيعياً.",s3:"<b>الملابس:</b> لمسة على الياقة أو الجيب لثبات أطول.",s4:"<b>العطر الصلب:</b> افرك الإصبع على العطر ودفئه ثم ضعه. استخدم الزيت لطبقة أعمق.",ft:"فن الفخامة اليومية · يدوم طويلاً · خالٍ من الكحول · زيوت طبيعية",yc:"سلتك",tot:"الإجمالي",co:"اطلب عبر واتساب"}};
+T.ar.allTypes="كل الأنواع";T.ar.typeAttar="زيت عطري";T.ar.typeSolid="عطر صلب";T.ar.typePerfume="عطر";T.ar.noProducts="لا توجد منتجات في هذا الاختيار";
 function escapeHtml(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function art(p){var l=p.liq,j=p.jar,id=String(p.c||"").replace(/[^a-zA-Z0-9_-]/g,"")||"product";return '<svg viewBox="0 0 260 230"><defs><linearGradient id="g'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+
 '<rect x="150" y="150" width="90" height="62" rx="10" fill="'+j+'"/><rect x="146" y="140" width="98" height="20" rx="8" fill="'+j+'" stroke="#0003"/><circle cx="195" cy="182" r="17" fill="#fff" opacity=".85"/><circle cx="195" cy="182" r="9" fill="#d4af5f"/>'+
@@ -95,8 +96,33 @@ function buildCategoryBar(){
  });
 }
 function render(){
- var list=activeCat=="all"?P:P.filter(function(p){return p.cat&&p.cat.id===activeCat});
- document.getElementById("grid").innerHTML=list.map(card).join("");
+ var list=P.filter(function(p){return (activeCat=="all"||p.cat&&p.cat.id===activeCat)&&(activeType=="all"||p.productType===activeType)});
+ document.getElementById("grid").innerHTML=list.length?list.map(card).join(""):'<p class="empty-message">'+(lang=="ar"?T.ar.noProducts:"No products in this selection")+'</p>';
+}
+function buildTypeBar(){
+ var bar=document.getElementById("typeBar");
+ if(!P.some(function(p){return p.productType})){bar.textContent="";bar.style.display="none";activeType="all";return}
+ if(activeType!="all"&&!P.some(function(p){return p.productType===activeType}))activeType="all";
+ bar.textContent="";
+ bar.style.display="flex";
+ function addButton(type,label){
+  var button=document.createElement("button");
+  button.type="button";
+  button.setAttribute("data-type",type);
+  button.textContent=label;
+  button.className=activeType===type?"is-active":"";
+  button.setAttribute("aria-pressed",activeType===type?"true":"false");
+  button.addEventListener("click",function(){
+   activeType=button.dataset.type;
+   buildTypeBar();
+   render();
+  });
+  bar.appendChild(button);
+ }
+ addButton("all",lang=="ar"?T.ar.allTypes:"All types");
+ addButton("attar",lang=="ar"?T.ar.typeAttar:"Attar Oil");
+ addButton("solid",lang=="ar"?T.ar.typeSolid:"Solid Perfume");
+ addButton("perfume",lang=="ar"?T.ar.typePerfume:"Perfume");
 }
 function renderCombos(){
  var section=document.getElementById("combos");
@@ -207,6 +233,6 @@ document.getElementById("lang").onclick=function(){
  lang=lang=="en"?"ar":"en";document.documentElement.lang=lang;document.body.dir=lang=="ar"?"rtl":"ltr";
  this.textContent=lang=="ar"?"English":"العربية";
  document.querySelectorAll("[data-i]").forEach(function(e){var k=e.dataset.i;e.innerHTML=lang=="ar"&&T.ar[k]?T.ar[k]:EN[k]});
- document.getElementById("cnt");buildCategoryBar();render();renderCombos();drawCart();
+ document.getElementById("cnt");buildCategoryBar();buildTypeBar();render();renderCombos();drawCart();
 };
-render();renderCombos();drawCart();loadProducts();loadCombos();
+render();buildTypeBar();renderCombos();drawCart();loadProducts();loadCombos();
