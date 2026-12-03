@@ -1,5 +1,6 @@
 :root{--bg:#fff;--bg2:#f7f3ea;--card:#fff;--gold:#a5812f;--gold2:#7b5b17;--ink:#1a1405;--mute:#6b6253;--line:rgba(90,65,20,.25);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-behavior:smooth;scroll-padding-top:80px;overflow-x:hidden;overflow-x:clip}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+html,body{overflow-x:hidden;overflow-x:clip}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.6}
 body[dir=rtl]{font-family:'Segoe UI',Tahoma,Arial,sans-serif}
@@ -37,7 +38,7 @@ body>header .brand-name small{margin-top:4px;color:#b9ad94;font:400 9px/1 'Monts
 .hero h1{margin-top:10px;font:400 14px/1.6 Georgia,'Times New Roman',serif;color:var(--gold2)}
 .hero p{color:var(--mute);margin:18px 0 26px;max-width:520px}
 .tag{letter-spacing:.3em;font:italic 600 clamp(30px,3.2vw,36px)/1.1 'Playfair Display',Georgia,'Times New Roman',serif;color:var(--gold);text-transform:uppercase}
-.tag-note{margin-inline-start:.15em;font:400 12px/1 'Montserrat','Segoe UI',Tahoma,Arial,sans-serif;letter-spacing:normal;text-transform:none;white-space:nowrap;vertical-align:middle}
+.tag-note{margin-inline-start:.15em;font:400 12px/1 'Montserrat','Segoe UI',Tahoma,Arial,sans-serif;letter-spacing:normal;text-transform:none;white-space:normal;vertical-align:middle}
 .hero img{width:100%;border-radius:10px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6)}
 section{padding:70px 0}
 .title{text-align:center;margin-bottom:36px}
