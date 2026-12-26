@@ -31,3 +31,5 @@ Categories are loaded from each product's optional category reference; the categ
 ## Storefront behavior
 
 The storefront supports English and Arabic, including right-to-left layout for Arabic. The cart is stored in the browser's local storage, and checkout opens a prefilled WhatsApp order.
+
+Distributor links use `/d/<code>` and redirect to `/?d=<code>`. The storefront saves the lowercase code in local storage and routes orders to the matching active Sanity distributor (`_type: "distributor"`, `code`, `active`, and `whatsappNumber`); unmatched codes use the owner's WhatsApp number.
