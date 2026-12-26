@@ -12,20 +12,20 @@ function loadDistributor(){
  distributorCode=String(code||"").trim().toLowerCase();
  if(!distributorCode)return;
  try{localStorage.setItem("dfdistributor",distributorCode)}catch(e){}
- var query='*[_type == "distributor" && lower(code) == $code && active == true][0]{"number": whatsappNumber}';
+ var query='*[_type == "distributor" && code == $code && active == true][0]{whatsapp}';
  var queryParams=new URLSearchParams();
  queryParams.set("query",query);
- queryParams.set("$code",distributorCode);
- fetch("https://39d483xv.apicdn.sanity.io/v2025-01-01/data/query/production?"+queryParams.toString())
+ queryParams.set("$code",JSON.stringify(distributorCode));
+ return fetch("https://39d483xv.apicdn.sanity.io/v2025-01-01/data/query/production?"+queryParams.toString())
   .then(function(response){if(!response.ok)throw new Error("Sanity distributor request failed: "+response.status);return response.json()})
   .then(function(data){
-   var number=data&&data.result&&data.result.number;
+   var number=data&&data.result&&data.result.whatsapp;
    var digits=String(number||"").replace(/\D/g,"");
    if(digits){WA=digits;distributorMatched=true}
   })
   .catch(function(e){console.error(e)});
 }
-loadDistributor();
+var distributorReady=loadDistributor();
 var BASE=[
 {c:"DF-AMB-101",n:"Amber Fragrance",a:"عطر العنبر",d:"Warm amber opens with a resinous glow, then settles into a smooth, golden sweetness.",bg:["#0f3a52","#0a1f30"],liq:"#e8b04a",jar:"#e9e2d0",em:"🔶",img:"DF-AMB-101 - Amber Fragrance.png"},
 {c:"DF-OWR-102",n:"Oud Wood & Rose",a:"عود و ورد",d:"Smoky oud softened by velvety rose petals for a rich, balanced signature.",bg:["#6b1226","#2a0a12"],liq:"#e8a63a",jar:"#c2183a",em:"🌹",img:"DF-OWR-102 - Oud Wood & Rose.png"},
@@ -249,12 +249,17 @@ document.addEventListener("click",function(e){var t=e.target;
  if(t.closest("#cartBtn"))openCart(true);
  if(t.id=="close"||t.id=="shade")openCart(false);
 });
-document.getElementById("checkout").onclick=function(){
+document.getElementById("checkout").onclick=async function(){
  var k=Object.keys(cart);if(!k.length){toast(lang=="ar"?"السلة فارغة":"Cart is empty");return}
+ var orderWindow=window.open("about:blank","_blank");
+ await distributorReady;
  var m="Hello Day Fresh, I'd like to order:\n",t=0;
  if(distributorMatched)m+="Ref: "+distributorCode+"\n";
  k.forEach(function(c){var p=findItem(c);if(!p)return;var price=p.price!=null ? p.price : PRICE;if(p.isCombo){m+="• Combo: "+p.n+" ("+c+") x"+cart[c]+(p.includes?" - includes: "+p.includes:"")+" - "+price+" SAR = "+cart[c]*price+" SAR\n"}else{m+="• "+p.n+" ["+c+"] x"+cart[c]+" = "+cart[c]*price+" SAR\n"}t+=cart[c]*price});
- m+="Total: "+t+" SAR";window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(m),"_blank");
+ m+="Total: "+t+" SAR";
+ var orderUrl="https://wa.me/"+WA+"?text="+encodeURIComponent(m);
+ if(orderWindow)orderWindow.location.href=orderUrl;
+ else window.location.href=orderUrl;
 };
 var EN={};document.querySelectorAll("[data-i]").forEach(function(e){EN[e.dataset.i]=e.innerHTML});
 document.getElementById("lang").onclick=function(){

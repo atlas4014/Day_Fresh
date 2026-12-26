@@ -28,8 +28,10 @@ The storefront loads its live product catalogue from Sanity at runtime. If the q
 
 Categories are loaded from each product's optional category reference; the category filter bar is generated from categories assigned to at least one product. Create and order categories in Sanity, then assign them to products. The category name is shown in English, with its Arabic name used when the storefront is in Arabic and that translation is available.
 
+Sanity project ID: `39d483xv` (dataset: `production`).
+
 ## Storefront behavior
 
 The storefront supports English and Arabic, including right-to-left layout for Arabic. The cart is stored in the browser's local storage, and checkout opens a prefilled WhatsApp order.
 
-Distributor links use `/d/<code>` and redirect to `/?d=<code>`. The storefront saves the lowercase code in local storage and routes orders to the matching active Sanity distributor (`_type: "distributor"`, `code`, `active`, and `whatsappNumber`); unmatched codes use the owner's WhatsApp number.
+Distributor links use `/d/<code>` and redirect to `/?d=<code>`. The storefront saves the lowercase code in local storage and routes orders to the matching active Sanity distributor (`_type: "distributor"`, plain-string `code`, `active`, and `whatsapp`); unmatched codes use the owner's WhatsApp number.
