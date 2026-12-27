@@ -135,6 +135,7 @@ function buildCategoryBar(){
 }
 function render(){
  var list=P.filter(function(p){return !isHidden(p)&&(activeCat=="all"||p.cat&&p.cat.id===activeCat)&&(activeType=="all"||p.productType===activeType)});
+ list.sort(function(a,b){return isOutOfStock(a)-isOutOfStock(b)});
  document.getElementById("grid").innerHTML=list.length?list.map(card).join(""):'<p class="empty-message">'+(lang=="ar"?T.ar.noProducts:"No products in this selection")+'</p>';
 }
 function buildTypeBar(){
@@ -165,7 +166,9 @@ function buildTypeBar(){
 function renderCombos(){
  var section=document.getElementById("combos");
  var combos=C.filter(function(p){return !isHidden(p)});
- document.getElementById("comboGrid").innerHTML=combos.map(card).join("");
+ var sortedCombos=combos.slice();
+ sortedCombos.sort(function(a,b){return isOutOfStock(a)-isOutOfStock(b)});
+ document.getElementById("comboGrid").innerHTML=sortedCombos.map(card).join("");
  section.hidden=!combos.length;
 }
 function findItem(code){
