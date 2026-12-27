@@ -85,7 +85,7 @@ T.ar.allTypes="كل الأنواع";T.ar.typeAttar="زيت عطري";T.ar.typeSo
 function escapeHtml(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function stockLimit(p){if(distributorMatched&&Object.prototype.hasOwnProperty.call(distributorStock,p._id))return Math.max(0,distributorStock[p._id]);return Infinity}
 function isOutOfStock(p){if(p.inStock===false)return true;if(!distributorMatched)return false;return !(distributorStock[p._id]>0)}
-function isHidden(p){return distributorMatched&&isOutOfStock(p)}
+function isHidden(p){return false}
 function art(p){var l=p.liq,j=p.jar,id=String(p.c||"").replace(/[^a-zA-Z0-9_-]/g,"")||"product";return '<svg viewBox="0 0 260 230"><defs><linearGradient id="g'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+
 '<rect x="150" y="150" width="90" height="62" rx="10" fill="'+j+'"/><rect x="146" y="140" width="98" height="20" rx="8" fill="'+j+'" stroke="#0003"/><circle cx="195" cy="182" r="17" fill="#fff" opacity=".85"/><circle cx="195" cy="182" r="9" fill="#d4af5f"/>'+
 '<rect x="55" y="62" width="62" height="150" rx="10" fill="'+l+'" opacity=".95"/><rect x="55" y="62" width="62" height="150" rx="10" fill="url(#g'+id+')"/><rect x="55" y="112" width="62" height="64" fill="#0a0a0a"/><circle cx="86" cy="130" r="9" fill="#d4af5f"/><rect x="66" y="146" width="40" height="3" fill="#d4af5f"/><rect x="70" y="154" width="32" height="2" fill="#d4af5f" opacity=".6"/>'+
