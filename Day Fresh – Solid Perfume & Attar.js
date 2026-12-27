@@ -1,17 +1,10 @@
 var OWNER_NUMBER="966548035751"; // WhatsApp number (country code, no +)
 var WA=OWNER_NUMBER,distributorCode="",distributorMatched=false,distributorAvailableIds=[],distributorStock={};
 function loadDistributor(){
- var params=new URLSearchParams(window.location.search),code=params.get("d");
- try{
-  if(code!==null){
-   code=code.trim().toLowerCase();
-   if(code)localStorage.setItem("dfdistributor",code);
-   else localStorage.removeItem("dfdistributor");
-  }else code=localStorage.getItem("dfdistributor")||"";
- }catch(e){}
+ var code=new URLSearchParams(window.location.search).get("d");
  distributorCode=String(code||"").trim().toLowerCase();
+ try{localStorage.removeItem("dfdistributor")}catch(e){} // clear old saved code
  if(!distributorCode)return;
- try{localStorage.setItem("dfdistributor",distributorCode)}catch(e){}
  var query='*[_type == "distributor" && code == $code][0]{whatsapp, active, "available": available[]._ref, "moves": *[_type == "movement" && distributor._ref == ^._id]{type, qty, "id": item._ref}}';
  var queryParams=new URLSearchParams();
  queryParams.set("query",query);
@@ -92,6 +85,7 @@ T.ar.allTypes="كل الأنواع";T.ar.typeAttar="زيت عطري";T.ar.typeSo
 function escapeHtml(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function stockLimit(p){if(distributorMatched&&Object.prototype.hasOwnProperty.call(distributorStock,p._id))return Math.max(0,distributorStock[p._id]);return Infinity}
 function isOutOfStock(p){if(p.inStock===false)return true;if(!distributorMatched)return false;return !(distributorStock[p._id]>0)}
+function isHidden(p){return distributorMatched&&isOutOfStock(p)}
 function art(p){var l=p.liq,j=p.jar,id=String(p.c||"").replace(/[^a-zA-Z0-9_-]/g,"")||"product";return '<svg viewBox="0 0 260 230"><defs><linearGradient id="g'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+
 '<rect x="150" y="150" width="90" height="62" rx="10" fill="'+j+'"/><rect x="146" y="140" width="98" height="20" rx="8" fill="'+j+'" stroke="#0003"/><circle cx="195" cy="182" r="17" fill="#fff" opacity=".85"/><circle cx="195" cy="182" r="9" fill="#d4af5f"/>'+
 '<rect x="55" y="62" width="62" height="150" rx="10" fill="'+l+'" opacity=".95"/><rect x="55" y="62" width="62" height="150" rx="10" fill="url(#g'+id+')"/><rect x="55" y="112" width="62" height="64" fill="#0a0a0a"/><circle cx="86" cy="130" r="9" fill="#d4af5f"/><rect x="66" y="146" width="40" height="3" fill="#d4af5f"/><rect x="70" y="154" width="32" height="2" fill="#d4af5f" opacity=".6"/>'+
@@ -140,7 +134,7 @@ function buildCategoryBar(){
  });
 }
 function render(){
- var list=P.filter(function(p){return (activeCat=="all"||p.cat&&p.cat.id===activeCat)&&(activeType=="all"||p.productType===activeType)});
+ var list=P.filter(function(p){return !isHidden(p)&&(activeCat=="all"||p.cat&&p.cat.id===activeCat)&&(activeType=="all"||p.productType===activeType)});
  document.getElementById("grid").innerHTML=list.length?list.map(card).join(""):'<p class="empty-message">'+(lang=="ar"?T.ar.noProducts:"No products in this selection")+'</p>';
 }
 function buildTypeBar(){
@@ -170,8 +164,9 @@ function buildTypeBar(){
 }
 function renderCombos(){
  var section=document.getElementById("combos");
- document.getElementById("comboGrid").innerHTML=C.map(card).join("");
- section.hidden=!C.length;
+ var combos=C.filter(function(p){return !isHidden(p)});
+ document.getElementById("comboGrid").innerHTML=combos.map(card).join("");
+ section.hidden=!combos.length;
 }
 function findItem(code){
  var product=P.find(function(item){return item.c==code}),combo=C.find(function(item){return item.c==code});
@@ -216,12 +211,13 @@ function buildShowcase(){
  var slides=[];
  DEFAULT_SHOWCASE.forEach(function(d){
   var p=byCode[d.c];
+  if(p&&isHidden(p)) return;
   if(p&&p.hideDefault) return;
   if(p&&p.featured&&p.showcase) return;
   slides.push({src:d.src,alt:d.alt});
  });
  P.forEach(function(p){
-  if(p.featured&&p.showcase) slides.push({src:p.showcase,alt:p.n+" showcase"});
+  if(!isHidden(p)&&p.featured&&p.showcase) slides.push({src:p.showcase,alt:p.n+" showcase"});
  });
  clearInterval(showcaseTimer);
  if(!slides.length){section.style.display="none";return}
