@@ -1,5 +1,5 @@
 var OWNER_NUMBER="966548035751"; // WhatsApp number (country code, no +)
-var WA=OWNER_NUMBER,distributorCode="",distributorMatched=false,distributorAvailableIds=[];
+var WA=OWNER_NUMBER,distributorCode="",distributorMatched=false,distributorAvailableIds=[],distributorStock={};
 function loadDistributor(){
  var params=new URLSearchParams(window.location.search),code=params.get("d");
  try{
@@ -12,7 +12,7 @@ function loadDistributor(){
  distributorCode=String(code||"").trim().toLowerCase();
  if(!distributorCode)return;
  try{localStorage.setItem("dfdistributor",distributorCode)}catch(e){}
- var query='*[_type == "distributor" && code == $code][0]{whatsapp, active, "available": available[]._ref}';
+ var query='*[_type == "distributor" && code == $code][0]{whatsapp, active, "available": available[]._ref, "moves": *[_type == "movement" && distributor._ref == ^._id]{type, qty, "id": item._ref}}';
  var queryParams=new URLSearchParams();
  queryParams.set("query",query);
  queryParams.set("$code",JSON.stringify(distributorCode));
@@ -25,6 +25,14 @@ function loadDistributor(){
     if(digits)WA=digits;
     distributorMatched=true;
     distributorAvailableIds=Array.isArray(distributor.available)?distributor.available:[];
+    distributorStock={};
+    (Array.isArray(distributor.moves)?distributor.moves:[]).forEach(function(move){
+     var qty=Number(move.qty)||0;
+     if(!move.id)return;
+     if(typeof distributorStock[move.id]!="number")distributorStock[move.id]=0;
+     if(move.type=="transfer")distributorStock[move.id]+=qty;
+     else if(move.type=="return"||move.type=="sale"||move.type=="loss")distributorStock[move.id]-=qty;
+    });
     render();renderCombos();
    }
   })
@@ -82,7 +90,8 @@ try{cart=JSON.parse(localStorage.getItem("dfcart")||"{}")}catch(e){}
 var T={ar:{n1:"المتجر",n2:"لماذا العطر",n3:"طريقة الاستخدام",cart:"السلة",tag:"عطر صلب وعطور · تأسست 2026",h1:"عطر الأناقة.<br>ثقة تشعر بها.",hp:"زيت عطري خالٍ من الكحول مع عطر صلب كريمي. بزيت الجوجوبا وزبدة الشيا ومثبتات فاخرة لرائحة تدوم طوال اليوم. 10 ريال فقط للعلبة.",shop:"تسوق المجموعة",combos:"عروض المجموعات",coll:"المجموعة",collp:"مجموعة من العطور الفاخرة للاستخدام اليومي",feat:"عطور مميزة",wh:"لماذا العطر أفضل من العطور العادية",whp:"العطر كما يجب أن يُلبس",w1t:"يدوم أطول",w1:"العطر زيت مركز بلا كحول يتبخر. يتغلغل في البشرة ويفوح من 8 إلى 12 ساعة، بينما يتلاشى البخاخ في 2 إلى 3 ساعات.",w2t:"نقي ولطيف على البشرة",w2:"خالٍ من الكحول والبارابين. زيت الجوجوبا وزبدة الشيا ترطبان البشرة.",w3t:"رائحة قريبة وراقية",w3:"يتفاعل مع حرارة جسمك ويبقى أنيقاً دون مبالغة، مناسب للعمل والصلاة والمساء.",w4t:"آمن للحمل والسفر",w4:"عطر صلب يناسب الجيب ولا ينسكب. مثالي للسفر وكهدية.",tr:"العطر البخاخ التقليدي",r1:"الأساس",r1a:"زيوت وزبدات طبيعية",r1b:"كحول 70–90%",r2:"الثبات",r3:"ملمس البشرة",r3a:"مرطب",r3b:"قد يجفف أو يهيج",r4:"السفر",r4a:"لا ينسكب، بحجم الجيب",r4b:"زجاج، تسرب، قيود الطيران",ho:"أين تضع العطر",hop:"نقاط النبض أدفأ فتفوح الرائحة بجمال",s1:"<b>المعصمان:</b> لمسة صغيرة على كل معصم دون فركهما.",s2:"<b>الرقبة وخلف الأذنين:</b> نقاط دافئة تنشر الرائحة طبيعياً.",s3:"<b>الملابس:</b> لمسة على الياقة أو الجيب لثبات أطول.",s4:"<b>العطر الصلب:</b> افرك الإصبع على العطر ودفئه ثم ضعه. استخدم الزيت لطبقة أعمق.",ft:"فن الفخامة اليومية · يدوم طويلاً · خالٍ من الكحول · زيوت طبيعية",yc:"سلتك",tot:"الإجمالي",co:"اطلب عبر واتساب"}};
 T.ar.allTypes="كل الأنواع";T.ar.typeAttar="زيت عطري";T.ar.typeSolid="عطر صلب";T.ar.typePerfume="عطر";T.ar.noProducts="لا توجد منتجات في هذا الاختيار";
 function escapeHtml(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function isOutOfStock(p){return p.inStock===false||(distributorMatched&&distributorAvailableIds.indexOf(p._id)<0)}
+function stockLimit(p){if(distributorMatched&&Object.prototype.hasOwnProperty.call(distributorStock,p._id))return Math.max(0,distributorStock[p._id]);return Infinity}
+function isOutOfStock(p){return p.inStock===false||(distributorMatched&&distributorAvailableIds.indexOf(p._id)<0)||stockLimit(p)==0}
 function art(p){var l=p.liq,j=p.jar,id=String(p.c||"").replace(/[^a-zA-Z0-9_-]/g,"")||"product";return '<svg viewBox="0 0 260 230"><defs><linearGradient id="g'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+
 '<rect x="150" y="150" width="90" height="62" rx="10" fill="'+j+'"/><rect x="146" y="140" width="98" height="20" rx="8" fill="'+j+'" stroke="#0003"/><circle cx="195" cy="182" r="17" fill="#fff" opacity=".85"/><circle cx="195" cy="182" r="9" fill="#d4af5f"/>'+
 '<rect x="55" y="62" width="62" height="150" rx="10" fill="'+l+'" opacity=".95"/><rect x="55" y="62" width="62" height="150" rx="10" fill="url(#g'+id+')"/><rect x="55" y="112" width="62" height="64" fill="#0a0a0a"/><circle cx="86" cy="130" r="9" fill="#d4af5f"/><rect x="66" y="146" width="40" height="3" fill="#d4af5f"/><rect x="70" y="154" width="32" height="2" fill="#d4af5f" opacity=".6"/>'+
@@ -172,7 +181,7 @@ function findItem(code){
 function save(){try{localStorage.setItem("dfcart",JSON.stringify(cart))}catch(e){}}
 function drawCart(){
  var h="",n=0,t=0;
- Object.keys(cart).forEach(function(c){var p=findItem(c);if(!p||isOutOfStock(p)){delete cart[c];return}var q=cart[c],price=p.price!=null ? p.price : PRICE;n+=q;t+=q*price;
+ Object.keys(cart).forEach(function(c){var p=findItem(c);if(!p||isOutOfStock(p)){delete cart[c];return}var q=Math.min(cart[c],stockLimit(p));cart[c]=q;var price=p.price!=null ? p.price : PRICE;n+=q;t+=q*price;
  h+='<div class="it"><div class="n">'+escapeHtml(lang=="ar"?p.a:p.n)+'<br><small>'+escapeHtml(c)+'</small></div><div class="q"><button data-m="'+escapeHtml(c)+'">−</button>'+escapeHtml(q)+'<button data-p="'+escapeHtml(c)+'">+</button></div><b>'+q*price+' SAR</b></div>'});
  document.getElementById("items").innerHTML=h||'<p style="color:var(--mute);padding:30px 0;text-align:center">'+(lang=="ar"?"السلة فارغة":"Your cart is empty")+'</p>';
  document.getElementById("cnt").textContent=n;document.getElementById("total").textContent=t+" SAR";save();
