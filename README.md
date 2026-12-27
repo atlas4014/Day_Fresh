@@ -34,4 +34,4 @@ Sanity project ID: `39d483xv` (dataset: `production`).
 
 The storefront supports English and Arabic, including right-to-left layout for Arabic. The cart is stored in the browser's local storage, and checkout opens a prefilled WhatsApp order.
 
-Distributor links use `/d/<code>` and redirect to `/?d=<code>`. The storefront saves the lowercase code in local storage and routes orders to the matching active Sanity distributor (`_type: "distributor"`, plain-string `code`, `active`, and `whatsapp`); unmatched codes use the owner's WhatsApp number.
+Distributor links use `/d/<code>` and redirect to `/?d=<code>`. The storefront saves the lowercase code in local storage and routes orders to the matching active Sanity distributor (`_type: "distributor"`, plain-string `code`, `active`, and `whatsapp`). Active distributors can order only products and combos listed in `available`; those items are greyed out and excluded from the cart if unavailable. Unknown or inactive codes use the owner's WhatsApp number and the normal `inStock` status. If the distributor lookup fails, the storefront keeps its current catalog fallback.
