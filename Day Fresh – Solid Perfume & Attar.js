@@ -92,7 +92,7 @@ function art(p){var l=p.liq,j=p.jar,id=String(p.c||"").replace(/[^a-zA-Z0-9_-]/g
 '<rect x="70" y="30" width="32" height="34" rx="6" fill="#ffffff" opacity=".55"/><rect x="80" y="14" width="12" height="18" rx="3" fill="#fff" opacity=".7"/></svg>'}
 function card(p){
  var visual=p.img?'<img src="'+escapeHtml(p.img)+'" alt="'+escapeHtml(p.n)+'" width="1200" height="1600" loading="lazy">':'<span class="em" style="top:30%;inset-inline-start:12%">'+escapeHtml(p.em||"✨")+'</span><span class="em" style="top:55%;inset-inline-end:10%;font-size:22px">'+escapeHtml(p.em||"✨")+'</span>'+art(p);
- var price=p.price!=null?p.price:PRICE,soldOut=isOutOfStock(p),details="",priceMarkup='<div class="price">'+escapeHtml(price)+' <span>SAR</span></div>';
+ var price=p.price!=null?p.price:PRICE,soldOut=isOutOfStock(p),stock=stockLimit(p),stockMarkup=distributorMatched&&Number.isFinite(stock)&&stock>0?'<small class="stock-left">'+(lang=="ar"?"المتبقي: ":"Stock Left: ")+escapeHtml(stock)+'</small>':"",details="",priceMarkup='<div class="price">'+escapeHtml(price)+' <span>SAR</span></div>';
  if(p.isCombo){
   details='<span class="combo-badge">'+(lang=="ar"?"مجموعة":"COMBO")+'</span>'+(p.includes?'<div class="combo-includes">'+(lang=="ar"?"يتضمن: ":"Includes: ")+escapeHtml(p.includes)+'</div>':"");
   if(p.originalPrice!=null&&p.originalPrice>price){
@@ -100,7 +100,7 @@ function card(p){
    priceMarkup='<div class="combo-pricing"><del>'+escapeHtml(p.originalPrice)+' SAR</del><strong class="price">'+escapeHtml(price)+' <span>SAR</span></strong><span class="combo-saving">'+(lang=="ar"?"وفر ":"Save ")+escapeHtml(saving)+(lang=="ar"?" ر.س":" SAR")+'</span></div>';
   }
  }
- return '<div class="card'+(soldOut?" out-of-stock":"")+'"><div class="art"><span class="code">'+escapeHtml(p.c)+'</span>'+visual+'</div><div class="info"><h3>'+escapeHtml(p.n)+'</h3>'+details+'<small>'+escapeHtml(p.d)+'</small><div class="buy">'+priceMarkup+'<button class="btn" data-add="'+escapeHtml(p.c)+'"'+(soldOut?" disabled":"")+'>'+(soldOut?(lang=="ar"?"نفد من المخزون":"Out of stock"):(lang=="ar"?"أضف للسلة":"Add to Cart"))+'</button></div></div></div>'
+ return '<div class="card'+(soldOut?" out-of-stock":"")+'"><div class="art"><span class="code">'+escapeHtml(p.c)+'</span>'+visual+'</div><div class="info"><h3>'+escapeHtml(p.n)+'</h3>'+details+'<small>'+escapeHtml(p.d)+'</small><div class="buy">'+priceMarkup+'<div class="buy-action"><button class="btn" data-add="'+escapeHtml(p.c)+'"'+(soldOut?" disabled":"")+'>'+(soldOut?(lang=="ar"?"نفد المخزون":"Out of Stock"):(lang=="ar"?"أضف للسلة":"Add to Cart"))+'</button>'+stockMarkup+'</div></div></div></div>'
 }
 function buildCategoryBar(){
  var bar=document.getElementById("catBar"),categories=[],seen={};
