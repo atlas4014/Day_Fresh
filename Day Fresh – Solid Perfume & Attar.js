@@ -91,7 +91,8 @@ function art(p){var l=p.liq,j=p.jar,id=String(p.c||"").replace(/[^a-zA-Z0-9_-]/g
 '<rect x="55" y="62" width="62" height="150" rx="10" fill="'+l+'" opacity=".95"/><rect x="55" y="62" width="62" height="150" rx="10" fill="url(#g'+id+')"/><rect x="55" y="112" width="62" height="64" fill="#0a0a0a"/><circle cx="86" cy="130" r="9" fill="#d4af5f"/><rect x="66" y="146" width="40" height="3" fill="#d4af5f"/><rect x="70" y="154" width="32" height="2" fill="#d4af5f" opacity=".6"/>'+
 '<rect x="70" y="30" width="32" height="34" rx="6" fill="#ffffff" opacity=".55"/><rect x="80" y="14" width="12" height="18" rx="3" fill="#fff" opacity=".7"/></svg>'}
 function card(p){
- var visual=p.img?'<img src="'+escapeHtml(p.img)+'" alt="'+escapeHtml(p.n)+'" width="1200" height="1600" loading="lazy">':'<span class="em" style="top:30%;inset-inline-start:12%">'+escapeHtml(p.em||"✨")+'</span><span class="em" style="top:55%;inset-inline-end:10%;font-size:22px">'+escapeHtml(p.em||"✨")+'</span>'+art(p);
+ var displayName=lang=="ar"?(p.a||p.n):p.n;
+ var visual=p.img?'<img src="'+escapeHtml(p.img)+'" alt="'+escapeHtml(displayName)+'" width="1200" height="1600" loading="lazy">':'<span class="em" style="top:30%;inset-inline-start:12%">'+escapeHtml(p.em||"✨")+'</span><span class="em" style="top:55%;inset-inline-end:10%;font-size:22px">'+escapeHtml(p.em||"✨")+'</span>'+art(p);
  var price=p.price!=null?p.price:PRICE,soldOut=isOutOfStock(p),stock=stockLimit(p),stockMarkup=distributorMatched&&Number.isFinite(stock)&&stock>0?'<small class="stock-left">'+(lang=="ar"?"المتبقي: ":"Stock Left: ")+escapeHtml(stock)+'</small>':"",details="",priceMarkup='<div class="price">'+escapeHtml(price)+' <span>SAR</span></div>';
  if(p.isCombo){
   details='<span class="combo-badge">'+(lang=="ar"?"مجموعة":"COMBO")+'</span>'+(p.includes?'<div class="combo-includes">'+(lang=="ar"?"يتضمن: ":"Includes: ")+escapeHtml(p.includes)+'</div>':"");
@@ -100,7 +101,7 @@ function card(p){
    priceMarkup='<div class="combo-pricing"><del>'+escapeHtml(p.originalPrice)+' SAR</del><strong class="price">'+escapeHtml(price)+' <span>SAR</span></strong><span class="combo-saving">'+(lang=="ar"?"وفر ":"Save ")+escapeHtml(saving)+(lang=="ar"?" ر.س":" SAR")+'</span></div>';
   }
  }
- return '<div class="card'+(soldOut?" out-of-stock":"")+'"><div class="art"><span class="code">'+escapeHtml(p.c)+'</span>'+visual+'</div><div class="info"><h3>'+escapeHtml(p.n)+'</h3>'+details+'<small>'+escapeHtml(p.d)+'</small><div class="buy">'+priceMarkup+'<div class="buy-action"><button class="btn" data-add="'+escapeHtml(p.c)+'"'+(soldOut?" disabled":"")+'>'+(soldOut?(lang=="ar"?"نفد المخزون":"Out of Stock"):(lang=="ar"?"أضف للسلة":"Add to Cart"))+'</button>'+stockMarkup+'</div></div></div></div>'
+ return '<div class="card'+(soldOut?" out-of-stock":"")+'"><div class="art"><span class="code">'+escapeHtml(p.c)+'</span>'+visual+'</div><div class="info"><h3 dir="auto">'+escapeHtml(displayName)+'</h3>'+details+'<small>'+escapeHtml(p.d)+'</small><div class="buy">'+priceMarkup+'<div class="buy-action"><button class="btn" data-add="'+escapeHtml(p.c)+'"'+(soldOut?" disabled":"")+'>'+(soldOut?(lang=="ar"?"نفد المخزون":"Out of Stock"):(lang=="ar"?"أضف للسلة":"Add to Cart"))+'</button>'+stockMarkup+'</div></div></div></div>'
 }
 function buildCategoryBar(){
  var bar=document.getElementById("catBar"),categories=[],seen={};
@@ -118,6 +119,7 @@ function buildCategoryBar(){
  function addButton(id,label){
   var button=document.createElement("button");
   button.type="button";
+  button.dir=lang=="ar"?"auto":"ltr";
   button.textContent=label;
   button.className=activeCat===id?"is-active":"";
   button.setAttribute("aria-pressed",activeCat===id?"true":"false");
@@ -147,6 +149,7 @@ function buildTypeBar(){
  function addButton(type,label){
   var button=document.createElement("button");
   button.type="button";
+  button.dir=lang=="ar"?"auto":"ltr";
   button.setAttribute("data-type",type);
   button.textContent=label;
   button.className=activeType===type?"is-active":"";
@@ -180,7 +183,7 @@ function save(){try{localStorage.setItem("dfcart",JSON.stringify(cart))}catch(e)
 function drawCart(){
  var h="",n=0,t=0;
  Object.keys(cart).forEach(function(c){var p=findItem(c);if(!p||isOutOfStock(p)){delete cart[c];return}var q=Math.min(cart[c],stockLimit(p));cart[c]=q;var price=p.price!=null ? p.price : PRICE;n+=q;t+=q*price;
- h+='<div class="it"><div class="n">'+escapeHtml(lang=="ar"?p.a:p.n)+'<br><small>'+escapeHtml(c)+'</small></div><div class="q"><button data-m="'+escapeHtml(c)+'">−</button>'+escapeHtml(q)+'<button data-p="'+escapeHtml(c)+'">+</button></div><b>'+q*price+' SAR</b></div>'});
+ h+='<div class="it"><div class="n" dir="auto">'+escapeHtml(lang=="ar"?(p.a||p.n):p.n)+'<br><small>'+escapeHtml(c)+'</small></div><div class="q"><button data-m="'+escapeHtml(c)+'">−</button>'+escapeHtml(q)+'<button data-p="'+escapeHtml(c)+'">+</button></div><b>'+q*price+' SAR</b></div>'});
  document.getElementById("items").innerHTML=h||'<p style="color:var(--mute);padding:30px 0;text-align:center">'+(lang=="ar"?"السلة فارغة":"Your cart is empty")+'</p>';
  document.getElementById("cnt").textContent=n;document.getElementById("total").textContent=t+" SAR";save();
 }
@@ -273,7 +276,7 @@ document.getElementById("checkout").onclick=async function(){
  if(!k.length){if(orderWindow)orderWindow.close();toast(lang=="ar"?"السلة فارغة":"Cart is empty");return}
  var m="Hello Day Fresh, I'd like to order:\n",t=0;
  if(distributorMatched)m+="Ref: "+distributorCode+"\n";
- k.forEach(function(c){var p=findItem(c);if(!p)return;var price=p.price!=null ? p.price : PRICE;if(p.isCombo){m+="• Combo: "+p.n+" ("+c+") x"+cart[c]+(p.includes?" - includes: "+p.includes:"")+" - "+price+" SAR = "+cart[c]*price+" SAR\n"}else{m+="• "+p.n+" ["+c+"] x"+cart[c]+" = "+cart[c]*price+" SAR\n"}t+=cart[c]*price});
+ k.forEach(function(c){var p=findItem(c);if(!p)return;var price=p.price!=null ? p.price : PRICE,name=lang=="ar"?(p.a||p.n):p.n;if(p.isCombo){m+="• Combo: "+name+" ("+c+") x"+cart[c]+(p.includes?" - includes: "+p.includes:"")+" - "+price+" SAR = "+cart[c]*price+" SAR\n"}else{m+="• "+name+" ["+c+"] x"+cart[c]+" = "+cart[c]*price+" SAR\n"}t+=cart[c]*price});
  m+="Total: "+t+" SAR";
  var orderUrl="https://wa.me/"+WA+"?text="+encodeURIComponent(m);
  if(orderWindow)orderWindow.location.href=orderUrl;
@@ -281,9 +284,9 @@ document.getElementById("checkout").onclick=async function(){
 };
 var EN={};document.querySelectorAll("[data-i]").forEach(function(e){EN[e.dataset.i]=e.innerHTML});
 document.getElementById("lang").onclick=function(){
- lang=lang=="en"?"ar":"en";document.documentElement.lang=lang;document.body.dir=lang=="ar"?"rtl":"ltr";
- this.textContent=lang=="ar"?"English":"العربية";
- document.querySelectorAll("[data-i]").forEach(function(e){var k=e.dataset.i;e.innerHTML=lang=="ar"&&T.ar[k]?T.ar[k]:EN[k]});
+ lang=lang=="en"?"ar":"en";document.documentElement.lang=lang;document.body.dir="ltr";
+ this.textContent=lang=="ar"?"English":"العربية";this.dir=lang=="ar"?"auto":"ltr";
+ document.querySelectorAll("[data-i]").forEach(function(e){var k=e.dataset.i;e.innerHTML=lang=="ar"&&T.ar[k]?T.ar[k]:EN[k];e.dir=lang=="ar"?"rtl":"ltr"});
  document.getElementById("cnt");buildCategoryBar();buildTypeBar();render();renderCombos();drawCart();
 };
 render();buildTypeBar();renderCombos();drawCart();loadProducts();loadCombos();
