@@ -31,6 +31,10 @@ b{min-width:28px;text-align:center}
     <label for="pass2">Password again</label>
     <input id="pass2" type="password" autocomplete="new-password">
   </div>
+  <div id="setup" hidden>
+    <label for="setupCode">Setup code</label>
+    <input id="setupCode" type="password" autocomplete="off">
+  </div>
   <button class="main">Log in</button>
 </form>
 <div id="list"></div>
@@ -44,12 +48,23 @@ async function send(extra) {
   $("msg").textContent = "Please wait…";
   document.querySelectorAll("button").forEach((b) => (b.disabled = true));
   try {
-    const res = await fetch("/api/sales", { method: "POST", body: JSON.stringify({ user, pass, pass2: $("pass2").value, ...extra }) });
+    const body = { user, pass, pass2: $("pass2").value, ...extra };
+    if (!$("setup").hidden) body.setupCode = $("setupCode").value;
+    const res = await fetch("/api/sales", { method: "POST", body: JSON.stringify(body) });
     const data = await res.json().catch(() => ({ error: "The sales service is not working. Call the owner." }));
-    if (data.firstTime) $("again").hidden = false;
+    if (data.firstTime) {
+      $("again").hidden = false;
+      $("setup").hidden = false;
+      $("setupCode").required = true;
+    }
     if (!res.ok) throw new Error(data.error);
     items = data.items; count = {}; requestId = "";
     $("login").hidden = true;
+    $("again").hidden = true;
+    $("pass2").value = "";
+    $("setup").hidden = true;
+    $("setupCode").required = false;
+    $("setupCode").value = "";
     $("msg").textContent = extra ? "Saved. Thank you." : items.length ? "Tap + for each one sold." : "You have no stock now.";
   } catch (e) {
     $("msg").textContent = e instanceof TypeError ? "No connection. Press the button again." : e.message;

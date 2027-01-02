@@ -18,7 +18,7 @@ async function sanity(path, body) {
 export default async (req) => {
   if (req.method !== "POST") return reply({ error: "Not allowed" }, 405);
   try {
-    const { user, pass, pass2, sales, requestId } = await req.json();
+    const { user, pass, pass2, setupCode, sales, requestId } = await req.json();
     const code = String(user || "").trim().toLowerCase();
     const password = String(pass || "");
     if (!/^[a-z0-9_-]{1,40}$/.test(code) || password.length < 8 || password.length > 100)
@@ -34,6 +34,11 @@ export default async (req) => {
       (await sanity(`/query/production?query=${encodeURIComponent(`*[_id=="login.${code}"][0]`)}`)).result;
     let login = await getLogin();
     if (!login) { // first visit: the distributor chooses a password
+      const expectedSetupCode = process.env.SETUP_CODE;
+      if (typeof expectedSetupCode !== "string" || expectedSetupCode.length === 0)
+        return reply({ error: "First-time setup is unavailable. Contact the site administrator.", firstTime: true }, 503);
+      if (setupCode !== expectedSetupCode)
+        return reply({ error: "Enter the correct setup code.", firstTime: true }, 401);
       if (pass2 !== password)
         return reply({ error: pass2 ? "The passwords don't match." : "First visit: type the password again.", firstTime: true }, 401);
       const salt = randomBytes(16).toString("hex");

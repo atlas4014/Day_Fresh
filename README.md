@@ -1,37 +1,45 @@
 # Day Fresh
 
-Day Fresh is a small storefront for alcohol-free solid perfume and attar fragrances. Product cards show the fragrance image when available, with a styled illustration fallback for products without an image.
+Day Fresh is a static storefront for solid perfume and attar, with Sanity as its product CMS and Netlify for hosting and the distributor sales function.
 
-## Local fallback catalogue
+Live site: <https://dayfreshattar.netlify.app>
 
-The storefront starts with **11 local fallback products**:
+## Features
 
-| Product code | Product name |
-|------------------------------|
-| DF-AMB-101 | Amber Fragrance |
-| DF-OWR-102 | Oud Wood & Rose |
-| DF-SND-103 | Sandalwood Fragrance |
-| DF-OUD-104 | Oud Fragrance |
-| DF-PAT-105 | Luxury Patchouli |
-| DF-ROS-106 | Luxury Rose |
-| DF-LAV-107 | Luxury Lavender |
-| DF-JAS-108 | Luxury Jasmine |
-| DF-SAF-109 | Luxury Saffron |
-| DF-VAN-110 | Luxury Vanilla |
-| DF-BER-111 | Luxury Bergamot |
+- Loads product and combo listings from Sanity. The storefront also defines 11 local fallback products.
+- Builds category and product-type filters from the loaded products.
+- Shows out-of-stock products with a disabled purchase button.
+- Toggles the interface and product names between English and Arabic. Arabic product descriptions are used when available.
+- Keeps the cart in browser local storage and opens a prefilled WhatsApp order at checkout.
+- Supports distributor links. The storefront reads the distributor code from the URL, looks up active distributor details in Sanity, and uses the returned stock and WhatsApp details.
+- Provides a distributor sales page that authenticates through a Netlify Function and records sales as Sanity movements. First-time password setup requires the server-side setup code.
 
-The website is a static HTML, CSS and JavaScript storefront. Product images are stored in [`Attar images`](./Attar%20images), and additional product showcase images are stored in [`Showcasing attar`](./Showcasing%20attar) using the matching product ID with a `-showcase` suffix.
+## Technology and files
 
-## Sanity catalogue and categories
+- `index.html` — storefront structure and embedded logo and hero images.
+- `Day Fresh – Solid Perfume & Attar.css` — storefront styles.
+- `Day Fresh – Solid Perfume & Attar.js` — Sanity queries, filters, rendering, cart, language toggle, distributor lookup, and checkout.
+- `Showcasing attar/` — four tracked images used by the showcase carousel.
+- `Attar images/` — referenced by the local product image fallback paths, but the folder is empty and has no tracked images. Those fallback image requests can therefore fail; the storefront's illustration is used only when a product has no image path.
+- `stock-management.html` — distributor sales interface.
+- `netlify/functions/sales.mjs` — login and sales API at `/api/sales`.
+- `_redirects` — maps short distributor links to the storefront with a distributor query parameter.
+- `.env.example` — names of the local server-side environment variables.
 
-The storefront loads its live product catalogue from Sanity at runtime. If the query fails or returns no products, the local fallback catalogue remains available. To manage live products, edit the Sanity product documents.
+The storefront uses plain HTML, CSS, and JavaScript. It queries Sanity directly from the browser; the sales API is a Node.js Netlify Function. There is no frontend build step or framework.
 
-Categories are loaded from each product's optional category reference; the category filter bar is generated from categories assigned to at least one product. Create and order categories in Sanity, then assign them to products. The category name is shown in English, with its Arabic name used when the storefront is in Arabic and that translation is available.
+Distributor codes are read from the URL and kept in memory for the current page. The storefront removes the legacy `dfdistributor` local-storage entry and does not persist distributor codes. The cart is stored separately in local storage.
 
-Sanity project ID: `39d483xv` (dataset: `production`).
+## Local setup
 
-## Storefront behavior
+1. Install Node.js and the Netlify CLI.
+2. Copy `.env.example` to `.env` (in PowerShell, run `Copy-Item .env.example .env`) and set the required values locally. Do not commit `.env`.
+3. Run `netlify dev` from the repository root to serve the site and its function.
+4. In Sanity's CORS Origins settings, allow the exact origins used to open the storefront, including `https://dayfreshattar.netlify.app` and your local origin. Netlify Dev normally uses `http://localhost:8888`; allow the actual protocol, hostname, and port you use.
 
-The storefront supports English and Arabic, including right-to-left layout for Arabic. The cart is stored in the browser's local storage, and checkout opens a prefilled WhatsApp order.
+Live Server can serve the static storefront, but it does not run the Netlify Function. Use `netlify dev` to use the distributor sales page and `/api/sales` locally. Browser requests to Sanity also require the page's origin to be allowed in Sanity CORS settings.
 
-Distributor links use `/d/<code>` and redirect to `/?d=<code>`. The storefront saves the lowercase code in local storage and routes orders to the matching active Sanity distributor (`_type: "distributor"`, plain-string `code`, `active`, and `whatsapp`). Active distributors can order only products and combos listed in `available`; those items are greyed out and excluded from the cart if unavailable. Unknown or inactive codes use the owner's WhatsApp number and the normal `inStock` status. If the distributor lookup fails, the storefront keeps its current catalog fallback.
+## Environment variables
+
+- `SANITY_TOKEN` — used by the Netlify Function to access Sanity.
+- `SETUP_CODE` — required to create a distributor's first sales login; existing logins do not require it.

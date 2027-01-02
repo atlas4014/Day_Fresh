@@ -16,3 +16,12 @@ build/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local tooling, exports, archives, and private keys
+.netlify/
+.sanity/
+*.zip
+*.tar.gz
+*.ndjson
+*.pem
+*.key
