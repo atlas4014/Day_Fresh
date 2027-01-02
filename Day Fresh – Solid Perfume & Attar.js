@@ -49,7 +49,7 @@ var P=BASE.map(function(p){var copy={};for(var k in p)copy[k]=p[k];copy.img=p.im
 var C=[];
 async function loadProducts(){
  try{
-  var query='*[_type == "product"] | order(code asc){_id, "c": code, "n": name, "a": arabicName, "d": description, price, inStock, productType, "img": image.asset->url, featured, "showcase": showcaseImage.asset->url, hideDefaultShowcase, "cat": category->{"id": _id, "n": name, "a": arabicName, "order": order}}';
+  var query='*[_type == "product"] | order(code asc){_id, "c": code, "n": name, "a": arabicName, "d": description, "arabicDescription": arabicDescription, price, inStock, productType, "img": image.asset->url, featured, "showcase": showcaseImage.asset->url, hideDefaultShowcase, "cat": category->{"id": _id, "n": name, "a": arabicName, "order": order}}';
   var response=await fetch("https://39d483xv.apicdn.sanity.io/v2025-01-01/data/query/production?query="+encodeURIComponent(query));
   if(!response.ok)throw new Error("Sanity request failed: "+response.status);
   var data=await response.json();
@@ -57,7 +57,7 @@ async function loadProducts(){
   if(!data||!data.result||!data.result.length){render();drawCart();return}
   var products=data.result.map(function(item){
    var base=BASE.find(function(p){return p.c==item.c});
-   return {_id:item._id,c:item.c,n:item.n,a:item.a||"",d:item.d||"",price:item.price,inStock:item.inStock!==false,productType:item.productType||"",img:item.img||(base&&base.img?"Attar images/"+base.img:""),featured:!!item.featured,showcase:item.showcase||"",hideDefault:!!item.hideDefaultShowcase,cat:item.cat||null,bg:base?base.bg:["#333","#111"],liq:base?base.liq:"#e8b04a",jar:base?base.jar:"#e9e2d0",em:base?base.em:"✨"};
+   return {_id:item._id,c:item.c,n:item.n,a:item.a||"",d:item.d||"",arabicDescription:item.arabicDescription||"",price:item.price,inStock:item.inStock!==false,productType:item.productType||"",img:item.img||(base&&base.img?"Attar images/"+base.img:""),featured:!!item.featured,showcase:item.showcase||"",hideDefault:!!item.hideDefaultShowcase,cat:item.cat||null,bg:base?base.bg:["#333","#111"],liq:base?base.liq:"#e8b04a",jar:base?base.jar:"#e9e2d0",em:base?base.em:"✨"};
   });
   P=products;buildCategoryBar();buildTypeBar();render();buildShowcase();drawCart();
  }catch(e){console.error(e);await distributorReady;render();drawCart()}
@@ -101,7 +101,14 @@ function card(p){
    priceMarkup='<div class="combo-pricing"><del>'+escapeHtml(p.originalPrice)+' SAR</del><strong class="price">'+escapeHtml(price)+' <span>SAR</span></strong><span class="combo-saving">'+(lang=="ar"?"وفر ":"Save ")+escapeHtml(saving)+(lang=="ar"?" ر.س":" SAR")+'</span></div>';
   }
  }
- return '<div class="card'+(soldOut?" out-of-stock":"")+'"><div class="art"><span class="code">'+escapeHtml(p.c)+'</span>'+visual+'</div><div class="info"><h3 dir="auto">'+escapeHtml(displayName)+'</h3>'+details+'<small>'+escapeHtml(p.d)+'</small><div class="buy">'+priceMarkup+'<div class="buy-action"><button class="btn" data-add="'+escapeHtml(p.c)+'"'+(soldOut?" disabled":"")+'>'+(soldOut?(lang=="ar"?"نفد المخزون":"Out of Stock"):(lang=="ar"?"أضف للسلة":"Add to Cart"))+'</button>'+stockMarkup+'</div></div></div></div>'
+ return '<div class="card'+(soldOut?" out-of-stock":"")+'"><div class="art"><span class="code">'+escapeHtml(p.c)+'</span>'+visual+'</div><div class="info"><h3 dir="auto">'+escapeHtml(displayName)+'</h3>'+details+'<small class="product-description"></small><div class="buy">'+priceMarkup+'<div class="buy-action"><button class="btn" data-add="'+escapeHtml(p.c)+'"'+(soldOut?" disabled":"")+'>'+(soldOut?(lang=="ar"?"نفد المخزون":"Out of Stock"):(lang=="ar"?"أضف للسلة":"Add to Cart"))+'</button>'+stockMarkup+'</div></div></div></div>'
+}
+function setDescriptions(container,items){
+ container.querySelectorAll(".product-description").forEach(function(description,index){
+  var product=items[index],arabic=lang=="ar"&&typeof product.arabicDescription=="string"&&product.arabicDescription.trim();
+  description.textContent=arabic?product.arabicDescription:product.d||"";
+  if(arabic){description.dir="rtl";description.lang="ar"}
+ });
 }
 function buildCategoryBar(){
  var bar=document.getElementById("catBar"),categories=[],seen={};
@@ -138,7 +145,9 @@ function buildCategoryBar(){
 function render(){
  var list=P.filter(function(p){return !isHidden(p)&&(activeCat=="all"||p.cat&&p.cat.id===activeCat)&&(activeType=="all"||p.productType===activeType)});
  list.sort(function(a,b){return isOutOfStock(a)-isOutOfStock(b)});
- document.getElementById("grid").innerHTML=list.length?list.map(card).join(""):'<p class="empty-message">'+(lang=="ar"?T.ar.noProducts:"No products in this selection")+'</p>';
+ var grid=document.getElementById("grid");
+ grid.innerHTML=list.length?list.map(card).join(""):'<p class="empty-message">'+(lang=="ar"?T.ar.noProducts:"No products in this selection")+'</p>';
+ setDescriptions(grid,list);
 }
 function buildTypeBar(){
  var bar=document.getElementById("typeBar");
@@ -171,7 +180,9 @@ function renderCombos(){
  var combos=C.filter(function(p){return !isHidden(p)});
  var sortedCombos=combos.slice();
  sortedCombos.sort(function(a,b){return isOutOfStock(a)-isOutOfStock(b)});
- document.getElementById("comboGrid").innerHTML=sortedCombos.map(card).join("");
+ var grid=document.getElementById("comboGrid");
+ grid.innerHTML=sortedCombos.map(card).join("");
+ setDescriptions(grid,sortedCombos);
  section.hidden=!combos.length;
 }
 function findItem(code){
@@ -284,9 +295,9 @@ document.getElementById("checkout").onclick=async function(){
 };
 var EN={};document.querySelectorAll("[data-i]").forEach(function(e){EN[e.dataset.i]=e.innerHTML});
 document.getElementById("lang").onclick=function(){
- lang=lang=="en"?"ar":"en";document.documentElement.lang=lang;document.body.dir="ltr";
- this.textContent=lang=="ar"?"English":"العربية";this.dir=lang=="ar"?"auto":"ltr";
- document.querySelectorAll("[data-i]").forEach(function(e){var k=e.dataset.i;e.innerHTML=lang=="ar"&&T.ar[k]?T.ar[k]:EN[k];e.dir=lang=="ar"?"rtl":"ltr"});
+ lang=lang=="en"?"ar":"en";document.body.dir="ltr";
+ this.textContent=lang=="ar"?"English":"العربية";
+ document.querySelectorAll("[data-i]").forEach(function(e){var k=e.dataset.i;e.innerHTML=lang=="ar"&&T.ar[k]?T.ar[k]:EN[k]});
  document.getElementById("cnt");buildCategoryBar();buildTypeBar();render();renderCombos();drawCart();
 };
 render();buildTypeBar();renderCombos();drawCart();loadProducts();loadCombos();
